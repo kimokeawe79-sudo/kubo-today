@@ -249,8 +249,11 @@ html.kk-r2 body #list article.kk-card[data-category="holiday"] .kk-art { backgro
 html.kk-r2 body #list article.kk-card[data-category="nightlife"] .kk-art { background: linear-gradient(135deg,#E8E2FF,#FFE1EE) !important; }
 html.kk-r2 body #list article.kk-card[data-category="arts"] .kk-art,
 html.kk-r2 body #list article.kk-card[data-category="theater"] .kk-art { background: linear-gradient(135deg,#F3E8FF,#FFF0E0) !important; }
-html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art { filter: saturate(.9) brightness(.62) contrast(1.08); }
-html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art.u-has-photo { filter: none; }
+/* dark theme: deepen the artwork with an overlay (keeps date tile + badge crisp) */
+html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art:not(.u-has-photo)::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: rgba(10,11,13,.66);
+}
+html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art .kk-glyph { z-index: 1; position: absolute; }
 html.kk-r2 body #list article.kk-card .kk-art .kk-glyph {
   color: var(--u-text) !important; opacity: .16 !important; width: 72px !important; height: 72px !important;
   right: 18px !important; bottom: 14px !important;
