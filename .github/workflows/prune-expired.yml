@@ -28,4 +28,5 @@ jobs:
           git config user.name "kubo-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Remove expired events ($(date -u +%F\ %H:%MZ))"
+          git pull --rebase
           git push

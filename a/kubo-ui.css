@@ -1,0 +1,400 @@
+/* KUBO UI 2 — design layer loaded last on every page.
+   Restyles the existing markup; no features removed.
+   Light + dark themes follow html[data-theme] (default = device setting). */
+
+/* ---------- 1. Tokens ---------- */
+html:root:root:root[data-theme="light"] {
+  --u-bg: #F7F6F3; --u-surface: #FFFFFF; --u-surface-2: #F1EFEA; --u-sunken: #ECE9E3;
+  --u-line: #E5E2DB; --u-line-strong: #D6D2C9;
+  --u-text: #17161A; --u-muted: #5E5C64; --u-dim: #8A8790;
+  --u-accent: #E0464C; --u-accent-ink: #FFFFFF; --u-accent-soft: #FCE8E8;
+  --u-ink: #17161A; --u-ink-text: #FFFFFF;
+  --u-pick: #B7791F; --u-pick-bg: #FFF4D6;
+  --u-shadow-sm: 0 1px 2px rgba(23,22,26,.06), 0 1px 1px rgba(23,22,26,.04);
+  --u-shadow: 0 1px 2px rgba(23,22,26,.05), 0 6px 20px -6px rgba(23,22,26,.12);
+  --u-shadow-lg: 0 2px 4px rgba(23,22,26,.06), 0 18px 40px -12px rgba(23,22,26,.22);
+  --u-art-a: #EFE9FF; --u-art-b: #FBE7E1;
+  /* feed existing tokens so untouched parts match */
+  --bg: var(--u-bg); --surface: var(--u-surface); --fg: var(--u-text); --muted: var(--u-muted);
+  --line: var(--u-line); --accent: var(--u-accent); --accent-soft: var(--u-accent-soft);
+  --kk-bg: var(--u-bg); --kk-surface: var(--u-surface); --kk-surface-2: var(--u-surface-2);
+  --kk-line: var(--u-line); --kk-text: var(--u-text); --kk-muted: var(--u-muted); --kk-dim: var(--u-dim);
+  --kk-dimv: var(--u-dim); --coral: var(--u-accent); --pick: #F2B630;
+  color-scheme: light;
+}
+html:root:root:root[data-theme="dark"] {
+  --u-bg: #0E0F11; --u-surface: #16171A; --u-surface-2: #1D1F23; --u-sunken: #121316;
+  --u-line: #26282D; --u-line-strong: #33363C;
+  --u-text: #F2F1EE; --u-muted: #A4A2AA; --u-dim: #75737C;
+  --u-accent: #FF5A5F; --u-accent-ink: #FFFFFF; --u-accent-soft: rgba(255,90,95,.14);
+  --u-ink: #F2F1EE; --u-ink-text: #111214;
+  --u-pick: #F5C451; --u-pick-bg: rgba(245,196,81,.14);
+  --u-shadow-sm: 0 1px 0 rgba(255,255,255,.03) inset;
+  --u-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px -10px rgba(0,0,0,.6);
+  --u-shadow-lg: 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 48px -14px rgba(0,0,0,.75);
+  --u-art-a: #24203A; --u-art-b: #2E1C22;
+  --bg: var(--u-bg); --surface: var(--u-surface); --fg: var(--u-text); --muted: var(--u-muted);
+  --line: var(--u-line); --accent: var(--u-accent); --accent-soft: var(--u-accent-soft);
+  --kk-bg: var(--u-bg); --kk-surface: var(--u-surface); --kk-surface-2: var(--u-surface-2);
+  --kk-line: var(--u-line); --kk-text: var(--u-text); --kk-muted: var(--u-muted); --kk-dim: var(--u-dim);
+  --kk-dimv: var(--u-dim); --coral: var(--u-accent); --pick: #F5C451;
+  color-scheme: dark;
+}
+html:root:root:root {
+  --u-font: "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --u-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --u-r-sm: 8px; --u-r: 12px; --u-r-lg: 18px; --u-pill: 999px;
+  --u-chip-h: 34px;
+}
+
+/* ---------- 2. Base ---------- */
+html.kk-r2 body {
+  background: var(--u-bg) !important; color: var(--u-text) !important;
+  font-family: var(--u-font) !important; -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility; overflow-x: hidden;
+}
+html.kk-r2 body ::selection { background: var(--u-accent-soft); }
+html.kk-r2 body a { color: inherit; }
+html.kk-r2 body :focus-visible { outline: 2px solid var(--u-accent) !important; outline-offset: 2px; }
+html.kk-r2:not(.kk-mob) body .wrap { max-width: 1240px !important; padding-left: 32px !important; padding-right: 32px !important; }
+
+/* ---------- 3. Utility bar + header ---------- */
+html.kk-r2 body nav.view-toggle { gap: 6px !important; }
+html.kk-r2 body nav.view-toggle > style, html.kk-r2 body nav.view-toggle > script { display: none !important; }
+html.kk-r2 body nav.view-toggle > :is(a, button):not([hidden]) {
+  height: 32px; min-height: 32px; border-radius: var(--u-pill) !important;
+  border: 1px solid var(--u-line) !important; background: var(--u-surface) !important;
+  color: var(--u-muted) !important; font: 500 13px/1 var(--u-font) !important;
+  box-shadow: var(--u-shadow-sm); display: inline-flex !important; align-items: center; gap: 6px;
+  padding: 0 12px !important;
+}
+html.kk-r2 body nav.view-toggle > :is(a, button):hover { color: var(--u-text) !important; border-color: var(--u-line-strong) !important; }
+html.kk-r2 body nav.view-toggle button.kk-theme { width: 32px; padding: 0 !important; justify-content: center; }
+
+html.kk-r2 body header .kk-hdr { align-items: center !important; gap: 16px !important; padding: 8px 0 4px !important; }
+html.kk-r2 body header .kk-hdr a.kk-wm {
+  font-size: clamp(40px, 4.4vw, 56px) !important; line-height: 1 !important; letter-spacing: -.02em !important;
+}
+html.kk-r2 body #kk-logo-line { height: 3px !important; opacity: .9; border-radius: 3px; }
+html.kk-r2 body .kk-hdr .kk-hr { gap: 8px !important; align-items: center !important; }
+html.kk-r2 body .kk-hdr button.kk-regpill,
+html.kk-r2 body .kk-hdr button.kk-langpill {
+  height: 40px !important; border-radius: var(--u-pill) !important;
+  background: var(--u-surface) !important; border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important; font: 600 14px/1 var(--u-font) !important;
+  box-shadow: var(--u-shadow-sm) !important; padding: 0 14px !important;
+}
+html.kk-r2 body .kk-hdr button.kk-regpill:hover,
+html.kk-r2 body .kk-hdr button.kk-langpill:hover { border-color: var(--u-line-strong) !important; }
+html.kk-r2 body .kk-hdr .kk-avatar,
+html.kk-r2 body .kk-hdr button.kk-avatar {
+  --kk-avd: 40px; width: 40px !important; height: 40px !important; min-width: 40px !important; max-width: 40px !important;
+  min-height: 40px !important; max-height: 40px !important; aspect-ratio: 1 / 1 !important; border-radius: 50% !important; padding: 0 !important; flex: 0 0 40px !important;
+  border: 1px solid var(--u-line) !important; background: var(--u-surface) !important; box-shadow: var(--u-shadow-sm) !important;
+}
+html.kk-r2 body .kk-hdr .kk-avatar svg { width: 20px !important; height: 20px !important; }
+html.kk-r2 body header .brand .stamp {
+  font: 500 11px/1 var(--u-font) !important; letter-spacing: .02em !important; text-transform: none !important;
+  color: var(--u-dim) !important;
+}
+
+/* ---------- 4. Search ---------- */
+html.kk-r2 body #kk-sunder { gap: 10px !important; margin-top: 14px !important; }
+html.kk-r2 body #kk-sunder .kk-sunder-q {
+  height: 52px !important; border-radius: 14px !important;
+  background: var(--u-surface) !important; border: 1px solid var(--u-line) !important;
+  box-shadow: var(--u-shadow) !important; transition: border-color .15s, box-shadow .15s;
+}
+html.kk-r2 body #kk-sunder .kk-sunder-q:focus-within { border-color: var(--u-text) !important; }
+html.kk-r2 body #kk-sunder input#q {
+  font: 500 16px/1.2 var(--u-font) !important; color: var(--u-text) !important; background-color: transparent !important;
+}
+html.kk-r2 body #kk-sunder .kk-sunder-q svg { color: var(--u-muted) !important; stroke: currentColor; opacity: 1 !important; }
+html.kk-r2 body #kk-sunder input#q::placeholder { color: var(--u-dim) !important; }
+html.kk-r2 body #kk-sunder .kk-sunder-tog {
+  height: 52px !important; padding: 4px !important; border-radius: 14px !important;
+  background: var(--u-sunken) !important; border: 1px solid var(--u-line) !important;
+}
+html.kk-r2 body #kk-sunder .kk-sunder-tog button {
+  border-radius: 10px !important; font: 600 13px/1 var(--u-font) !important;
+  color: var(--u-muted) !important; background: transparent !important; padding: 0 14px !important;
+}
+html.kk-r2 body #kk-sunder .kk-sunder-tog button[aria-pressed="true"],
+html.kk-r2 body #kk-sunder .kk-sunder-tog button.on,
+html.kk-r2 body #kk-sunder .kk-sunder-tog button.act {
+  background: var(--u-surface) !important; color: var(--u-text) !important; box-shadow: var(--u-shadow-sm) !important;
+}
+
+/* ---------- 5. Intro + section labels ---------- */
+html.kk-r2 body p.lede {
+  font: 400 15px/1.6 var(--u-font) !important; color: var(--u-muted) !important; max-width: 680px !important;
+  margin: 18px 0 12px !important;
+}
+html.kk-r2 body .kx-feat-l, html.kk-r2 body .filters .lbl {
+  font: 600 11px/1 var(--u-font) !important; letter-spacing: .08em !important; color: var(--u-dim) !important;
+}
+
+/* ---------- 6. Chips & pills (one consistent style) ---------- */
+html.kk-r2 body button.chip,
+html.kk-r2 body .filters .mini button,
+html.kk-r2 body .kk-qrow button,
+html.kk-r2 body button.kx-fb,
+html.kk-r2 body #content .tools button.tool,
+html.kk-r2 body .kk-adultrow > button,
+html.kk-r2 body .kk-adultrow .kk-news,
+html.kk-r2 body .kk-adultrow .kk-fam-tab,
+html.kk-r2 body .kk-adultrow .kk-evview,
+html.kk-r2 body .kk-foldbtn,
+html.kk-r2 body .kk-datechip {
+  height: var(--u-chip-h) !important; min-height: var(--u-chip-h) !important;
+  border-radius: var(--u-pill) !important; border: 1px solid var(--u-line) !important;
+  background: var(--u-surface) !important; color: var(--u-text) !important;
+  font: 500 13.5px/1 var(--u-font) !important; letter-spacing: 0 !important; text-transform: none !important;
+  padding: 0 14px !important; box-shadow: none !important;
+  align-items: center !important; gap: 6px !important;
+  transition: background .15s, border-color .15s, color .15s;
+}
+html.kk-r2 body button.chip:hover,
+html.kk-r2 body .filters .mini button:hover,
+html.kk-r2 body button.kx-fb:hover,
+html.kk-r2 body #content .tools button.tool:hover,
+html.kk-r2 body .kk-adultrow > button:hover { border-color: var(--u-line-strong) !important; background: var(--u-surface-2) !important; }
+/* selected state: ink pill (calm), coral reserved for actions */
+html.kk-r2 body button.chip.on, html.kk-r2 body button.chip[aria-pressed="true"], html.kk-r2 body button.chip.act,
+html.kk-r2 body .filters .mini button.on, html.kk-r2 body .filters .mini button[aria-pressed="true"], html.kk-r2 body .filters .mini button.act,
+html.kk-r2 body button.kx-fb.on, html.kk-r2 body button.kx-fb[aria-current="true"], html.kk-r2 body button.kx-fb.act,
+html.kk-r2 body .kk-qrow button.on, html.kk-r2 body .kk-qrow button[aria-pressed="true"] {
+  background: var(--u-ink) !important; color: var(--u-ink-text) !important; border-color: var(--u-ink) !important;
+}
+html.kk-r2 body button.chip .n { color: inherit !important; opacity: .55 !important; font: 500 12px/1 var(--u-font) !important; }
+html.kk-r2 body .filters .mini { gap: 6px !important; background: none !important; border: 0 !important; padding: 0 !important; }
+html.kk-r2 body .filters .chips, html.kk-r2 body nav#kxFeat { gap: 8px !important; }
+html.kk-r2 body .filters .frow { gap: 8px !important; margin: 0 0 10px !important; }
+
+/* tool row: quieter, icon + label */
+html.kk-r2 body #content .tools { gap: 8px !important; margin-top: 16px !important; }
+html.kk-r2 body #content .tools button.tool { color: var(--u-muted) !important; background: transparent !important; }
+html.kk-r2 body #content .tools button.tool:hover { color: var(--u-text) !important; }
+
+/* promo row: neutral, no red outlines */
+html.kk-r2 body .kk-adultrow { gap: 8px !important; margin: 6px 0 4px !important; }
+html.kk-r2 body .kk-adultrow > button, html.kk-r2 body .kk-adultrow .kk-news { color: var(--u-text) !important; }
+html.kk-r2 body .kk-adultrow .kk-news-x { color: var(--u-dim) !important; }
+
+/* desktop filters: start compact (when + quick tabs + type). "Show filters" reveals the rest */
+html.kk-r2:not(.kk-mob) body .filters.kk-folded .frow:first-child { display: flex !important; }
+html.kk-r2:not(.kk-mob) body .filters.kk-folded .frow:has(#cats) { display: flex !important; }
+html.kk-r2:not(.kk-mob) body .filters {
+  background: var(--u-surface) !important; border: 1px solid var(--u-line) !important;
+  border-radius: var(--u-r-lg) !important; padding: 16px 18px 6px !important; box-shadow: var(--u-shadow-sm) !important;
+  margin-top: 18px !important;
+}
+
+/* ---------- 7. Section headings ---------- */
+html.kk-r2 body h2.kk-colh, html.kk-r2 body #list section.day > h2 {
+  font: 700 20px/1.2 var(--u-display) !important; letter-spacing: -.01em !important;
+  text-transform: none !important; color: var(--u-text) !important;
+}
+html.kk-r2 body #list section.day > h2 {
+  border-bottom: 0 !important; padding: 28px 0 12px !important; margin: 0 !important;
+}
+html.kk-r2 body #list section.day > h2 em { color: var(--u-accent) !important; font-style: normal !important; margin-right: 6px; }
+html.kk-r2 body #list section.day > h2::after {
+  font: 500 13px/1 var(--u-font) !important; color: var(--u-dim) !important; letter-spacing: 0 !important;
+}
+
+/* ---------- 8. Picks carousel ---------- */
+html.kk-r2 body section#picks .pick-row { gap: 14px !important; }
+html.kk-r2 body section#picks button.pick {
+  border-radius: var(--u-r-lg) !important; border: 1px solid var(--u-line) !important;
+  background: var(--u-surface) !important; box-shadow: var(--u-shadow) !important; overflow: hidden !important;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+html.kk-r2 body section#picks button.pick:hover { transform: translateY(-2px); box-shadow: var(--u-shadow-lg) !important; }
+html.kk-r2 body section#picks .pk-art {
+  background: linear-gradient(135deg, var(--u-art-a), var(--u-art-b)) !important;
+}
+html.kk-r2 body section#picks .pk-bd b { font: 650 16px/1.25 var(--u-font) !important; color: var(--u-text) !important; }
+html.kk-r2 body section#picks .pk-wh { color: var(--u-muted) !important; }
+html.kk-r2 body section#picks .pk-dt { font: 700 12px/1 var(--u-font) !important; letter-spacing: .06em !important; color: var(--u-text) !important; text-shadow: none !important; }
+html.kk-r2 body section#picks .pk-bm { background: rgba(255,255,255,.9) !important; color: #17161A !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0,0,0,.12) !important; }
+html.kk-r2 body section#picks .pk-bm svg { color: #17161A !important; opacity: 1 !important; }
+html.kk-r2 body section#picks .pk-art > svg { color: var(--u-text) !important; opacity: .18 !important; }
+
+/* ---------- 9. Event cards (grid) ---------- */
+html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list section.day {
+  gap: 20px !important; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+}
+html.kk-r2 body #list article.kk-card {
+  background: var(--u-surface) !important; border: 1px solid var(--u-line) !important;
+  border-radius: var(--u-r-lg) !important; box-shadow: var(--u-shadow) !important; overflow: hidden !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s;
+}
+html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list article.kk-card:hover {
+  transform: translateY(-3px); box-shadow: var(--u-shadow-lg) !important; border-color: var(--u-line-strong) !important;
+}
+html.kk-r2 body #list article.kk-card.is-pick { border-color: var(--u-line) !important; }
+
+/* art block: photo or designed artwork */
+html.kk-r2 body #list article.kk-card .kk-art {
+  position: relative !important; aspect-ratio: 16 / 10 !important; height: auto !important; min-height: 0 !important;
+  background: linear-gradient(135deg, var(--u-art-a) 0%, var(--u-art-b) 100%) !important;
+  border-radius: 0 !important; overflow: hidden !important;
+}
+html.kk-r2 body #list article.kk-card[data-category="comedy"] .kk-art { background: linear-gradient(135deg,#D9F5EF,#E3ECFF) !important; }
+html.kk-r2 body #list article.kk-card[data-category="sports"] .kk-art { background: linear-gradient(135deg,#DDEBFF,#E7F7EC) !important; }
+html.kk-r2 body #list article.kk-card[data-category="markets"] .kk-art,
+html.kk-r2 body #list article.kk-card[data-category="food"] .kk-art { background: linear-gradient(135deg,#FFEBD6,#FFF6D9) !important; }
+html.kk-r2 body #list article.kk-card[data-category="holiday"] .kk-art { background: linear-gradient(135deg,#FFE3E3,#E5F4E8) !important; }
+html.kk-r2 body #list article.kk-card[data-category="nightlife"] .kk-art { background: linear-gradient(135deg,#E8E2FF,#FFE1EE) !important; }
+html.kk-r2 body #list article.kk-card[data-category="arts"] .kk-art,
+html.kk-r2 body #list article.kk-card[data-category="theater"] .kk-art { background: linear-gradient(135deg,#F3E8FF,#FFF0E0) !important; }
+html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art { filter: saturate(.9) brightness(.62) contrast(1.08); }
+html[data-theme="dark"].kk-r2 body #list article.kk-card .kk-art.u-has-photo { filter: none; }
+html.kk-r2 body #list article.kk-card .kk-art .kk-glyph {
+  color: var(--u-text) !important; opacity: .16 !important; width: 72px !important; height: 72px !important;
+  right: 18px !important; bottom: 14px !important;
+}
+/* hide the never-loading photo-pack slot + its grey box */
+html.kk-r2 body .kx-ph:not([src]) { display: none !important; }
+html.kk-r2 body .kk-art.kx-has-ph:not(.kx-ph-on)::after { display: none !important; }
+/* real photo (inserted by kubo-ui.js) */
+html.kk-r2 body img.u-ph {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+  opacity: 0; transition: opacity .3s ease;
+}
+html.kk-r2 body img.u-ph.u-on { opacity: 1; }
+html.kk-r2 body .kk-art.u-has-photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,0) 38%);
+}
+html.kk-r2 body .kk-art.u-has-photo .kk-glyph { display: none !important; }
+html.kk-r2 body .kk-art .kk-art-top { position: relative; z-index: 2; padding: 12px !important; }
+/* date tile */
+html.kk-r2 body #list article.kk-card .kk-art .kk-date {
+  background: var(--u-surface) !important; color: var(--u-text) !important; border-radius: 12px !important;
+  padding: 7px 10px 6px !important; min-width: 54px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.14) !important;
+  display: inline-flex !important; flex-direction: column !important; align-items: center !important; gap: 2px !important;
+}
+html.kk-r2 body #list article.kk-card .kk-art .kk-date .d { font: 800 22px/1 var(--u-display) !important; letter-spacing: -.02em !important; color: var(--u-text) !important; }
+html.kk-r2 body #list article.kk-card .kk-art .kk-date .m { font: 700 9.5px/1 var(--u-font) !important; letter-spacing: .08em !important; color: var(--u-accent) !important; }
+/* badges */
+html.kk-r2 body .kk-badge-n, html.kk-r2 body .kk-badge-free, html.kk-r2 body .kk-badge-pick {
+  border-radius: var(--u-pill) !important; font: 650 11px/1 var(--u-font) !important; letter-spacing: .01em !important;
+  text-transform: none !important; padding: 6px 10px !important; border: 0 !important;
+  background: rgba(255,255,255,.92) !important; color: #17161A !important; box-shadow: 0 1px 4px rgba(0,0,0,.12) !important;
+  backdrop-filter: blur(6px);
+}
+html.kk-r2 body .kk-badge-free { background: #E7F7EE !important; color: #13744A !important; }
+html.kk-r2 body .kk-badge-pick { background: #FFF2CC !important; color: #8A5A00 !important; }
+
+/* card body */
+html.kk-r2 body #list article.kk-card .main { padding: 14px 16px 0 !important; }
+html.kk-r2 body #list article.kk-card h3.title {
+  font: 650 17px/1.3 var(--u-font) !important; letter-spacing: -.01em !important; color: var(--u-text) !important;
+  margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+html.kk-r2 body #list article.kk-card h3.title a:hover { color: var(--u-accent) !important; }
+html.kk-r2 body #list article.kk-card .kk-meta2 { gap: 4px !important; font: 400 13.5px/1.45 var(--u-font) !important; color: var(--u-muted) !important; }
+html.kk-r2 body #list article.kk-card .kk-meta2 b { color: var(--u-text) !important; font-weight: 600 !important; }
+html.kk-r2 body #list article.kk-card .kk-meta2 span {
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+html.kk-r2 body #list article.kk-card .kk-meta2 svg { color: var(--u-dim) !important; opacity: .9; }
+html.kk-r2 body .kk-dot { font: 500 12.5px/1 var(--u-font) !important; color: var(--u-muted) !important; }
+html.kk-r2 body #list article.kk-card .tags { padding: 0 16px !important; }
+html.kk-r2 body #list article.kk-card .tags .price { font: 600 13px/1 var(--u-font) !important; color: var(--u-text) !important; }
+html.kk-r2 body #list article.kk-card .kx-info { padding: 0 16px !important; font-size: 13px !important; color: var(--u-muted) !important; }
+html.kk-r2 body #list article.kk-card .kx-vs, html.kk-r2 body #list article.kk-card .kx-cr { font-size: 12px !important; color: var(--u-dim) !important; }
+
+/* primary actions */
+html.kk-r2 body #list article.kk-card .kk-primary { padding: 14px 16px 0 !important; gap: 8px !important; }
+html.kk-r2 body a.kk-btn.pri, html.kk-r2 body .kk-btn.pri {
+  height: 42px !important; border-radius: 12px !important; background: var(--u-accent) !important;
+  color: var(--u-accent-ink) !important; font: 650 14px/1 var(--u-font) !important; letter-spacing: 0 !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 4px 12px -4px rgba(224,70,76,.55) !important; border: 0 !important;
+}
+html.kk-r2 body a.kk-btn.pri:hover { filter: brightness(1.05); }
+html.kk-r2 body .kk-btn.ico.kk-save, html.kk-r2 body button.kk-save {
+  height: 42px !important; width: 42px !important; border-radius: 12px !important;
+  background: var(--u-surface) !important; border: 1px solid var(--u-line) !important; color: var(--u-text) !important;
+}
+html.kk-r2 body .kk-save[aria-pressed="true"] { color: var(--u-accent) !important; border-color: var(--u-accent) !important; }
+/* partner links: quiet text links instead of chip pile */
+html.kk-r2 body #list article.kk-card .kk-aff { padding: 10px 16px 0 !important; gap: 4px 12px !important; }
+html.kk-r2 body a.kk-affb, html.kk-r2 body .kk-affmore {
+  background: transparent !important; border: 0 !important; padding: 0 !important; height: auto !important;
+  font: 500 12px/1.6 var(--u-font) !important; color: var(--u-dim) !important; box-shadow: none !important;
+  text-decoration: none !important;
+}
+html.kk-r2 body a.kk-affb:hover, html.kk-r2 body .kk-affmore:hover { color: var(--u-text) !important; text-decoration: underline !important; }
+/* secondary icon row */
+html.kk-r2 body #list article.kk-card .kk-sec {
+  margin-top: 14px !important; border-top: 1px solid var(--u-line) !important; padding: 6px 8px 8px !important;
+}
+html.kk-r2 body #list article.kk-card .kk-sec .kk-s {
+  color: var(--u-dim) !important; font: 500 11.5px/1 var(--u-font) !important; border-radius: 10px !important;
+}
+html.kk-r2 body #list article.kk-card .kk-sec .kk-s:hover { color: var(--u-text) !important; background: var(--u-surface-2) !important; }
+
+/* ---------- 10. Row / mobile list cards ---------- */
+html.kk-r2.kk-mob body #list article.kk-card,
+html.kk-r2.kk-evrows body #list article.kk-card {
+  border-radius: 16px !important; margin-bottom: 10px !important; padding: 12px !important; box-shadow: var(--u-shadow-sm) !important;
+}
+html.kk-r2.kk-mob body #list article.kk-card .kk-th,
+html.kk-r2.kk-evrows body #list article.kk-card .kk-th {
+  position: relative !important; overflow: hidden !important; border-radius: 12px !important;
+  background: linear-gradient(135deg, var(--u-art-a), var(--u-art-b)) !important; color: var(--u-text) !important;
+}
+html.kk-r2 body #list article.kk-card .kk-th.u-has-photo > svg { display: none !important; }
+html.kk-r2.kk-mob body #list article.kk-card .title,
+html.kk-r2.kk-evrows body #list article.kk-card .title { font: 650 15.5px/1.3 var(--u-font) !important; margin: 0 0 3px !important; }
+html.kk-r2.kk-mob body #list article.kk-card .kk-sub,
+html.kk-r2.kk-evrows body #list article.kk-card .kk-sub { font: 400 13px/1.4 var(--u-font) !important; color: var(--u-muted) !important; }
+html.kk-r2 body a.kk-pill {
+  border-radius: 10px !important; background: var(--u-accent) !important; color: #fff !important;
+  font: 650 13px/1 var(--u-font) !important; border: 0 !important;
+}
+
+/* ---------- 11. Mobile layout fixes ---------- */
+html.kk-r2.kk-mob body { overflow-x: hidden !important; }
+html.kk-r2.kk-mob body .wrap { padding-left: 16px !important; padding-right: 16px !important; max-width: 100% !important; box-sizing: border-box !important; }
+html.kk-r2.kk-mob body nav.view-toggle { flex-wrap: wrap !important; justify-content: flex-end !important; }
+html.kk-r2.kk-mob body header .kk-hdr { flex-wrap: wrap !important; row-gap: 10px !important; }
+html.kk-r2.kk-mob body header .kk-hdr a.kk-wm { font-size: 40px !important; }
+html.kk-r2.kk-mob body .kk-hdr .kk-hr { flex-wrap: nowrap !important; margin-left: auto !important; }
+html.kk-r2.kk-mob body #kk-sunder { flex-direction: column !important; align-items: stretch !important; width: 100% !important; }
+html.kk-r2.kk-mob body #kk-sunder .kk-sunder-q { width: 100% !important; min-width: 0 !important; height: 48px !important; box-sizing: border-box !important; }
+html.kk-r2.kk-mob body #kk-sunder .kk-sunder-tog { width: 100% !important; height: 44px !important; display: grid !important; grid-template-columns: 1fr 1fr !important; box-sizing: border-box !important; }
+html.kk-r2.kk-mob body nav#kxFeat, html.kk-r2.kk-mob body .kk-qrow, html.kk-r2.kk-mob body .kk-adultrow,
+html.kk-r2.kk-mob body .filters .frow:has(#areas) {
+  flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin-right: -16px !important; padding-right: 16px !important; max-width: calc(100% + 16px) !important;
+}
+html.kk-r2.kk-mob body nav#kxFeat::-webkit-scrollbar, html.kk-r2.kk-mob body .kk-qrow::-webkit-scrollbar,
+html.kk-r2.kk-mob body .kk-adultrow::-webkit-scrollbar { display: none; }
+html.kk-r2.kk-mob body nav#kxFeat > *, html.kk-r2.kk-mob body .kk-qrow > *, html.kk-r2.kk-mob body .kk-adultrow > * { flex: 0 0 auto !important; }
+html.kk-r2.kk-mob body p.lede { font-size: 14px !important; }
+
+/* bottom tab bar */
+html.kk-r2.kk-mob body nav.kk-tabbar {
+  background: color-mix(in srgb, var(--u-surface) 88%, transparent) !important;
+  backdrop-filter: saturate(1.6) blur(18px) !important; -webkit-backdrop-filter: saturate(1.6) blur(18px) !important;
+  border-top: 1px solid var(--u-line) !important; box-shadow: 0 -6px 20px -12px rgba(0,0,0,.25) !important;
+}
+html.kk-r2.kk-mob body nav.kk-tabbar .kk-tab, html.kk-r2.kk-mob body nav.kk-tabbar .kz-tab { color: var(--u-dim) !important; }
+html.kk-r2.kk-mob body nav.kk-tabbar [aria-current="page"] { color: var(--u-accent) !important; }
+html.kk-r2.kk-mob body nav.kk-tabbar .kk-tl { font: 600 10.5px/1 var(--u-font) !important; }
+
+/* ---------- 12. Sheets, popovers, footer ---------- */
+html.kk-r2 body .kk-sheet, html.kk-r2 body .kk-pop {
+  background: var(--u-surface) !important; color: var(--u-text) !important;
+  border: 1px solid var(--u-line) !important; box-shadow: var(--u-shadow-lg) !important; border-radius: var(--u-r-lg) !important;
+}
+html.kk-r2 body footer { color: var(--u-dim) !important; border-top: 1px solid var(--u-line) !important; margin-top: 48px !important; padding-top: 24px !important; }
+html.kk-r2 body footer a { color: var(--u-muted) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.kk-r2 body * { transition: none !important; }
+}

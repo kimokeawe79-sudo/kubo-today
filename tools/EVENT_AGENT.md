@@ -18,7 +18,8 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
 4. Write the new events to a JSON list (one object per event) and run
    `python3 tools/add_events.py new_events.json --dry-run`, check the output,
    then run it again without `--dry-run`. Duplicates and past events are
-   skipped automatically. Delete `new_events.json` afterwards.
+   skipped automatically. Include `img` (the event page's official og:image /
+   share image, https only, not a site logo) whenever the page has one. Delete `new_events.json` afterwards.
 5. Re-check existing events in the same regions for cancellations and
    changes. `python3 tools/update_events.py --list <region> --days 21` lists
    upcoming events soonest first with their URLs. Open the event pages

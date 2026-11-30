@@ -6,7 +6,7 @@
 <title>Explore · KUBO</title>
 <meta name="description" content="KUBO regions on an interactive globe.">
 <meta name="theme-color" content="#0E0E11">
-<script>(function(){var H=document.documentElement,t='dark';try{var v=localStorage.getItem('kk-theme');if(v==='light'||v==='dark')t=v;}catch(e){}H.setAttribute('data-theme',t);H.style.colorScheme=t;try{var l=localStorage.getItem('kk-lang');if(l)H.lang=l==='zh'?'zh-Hant':l==='pt'?'pt-PT':l;}catch(e){}if(!document.createElement('canvas').getContext)H.className+=' kk-xpl-nocv';})();</script>
+<script>(function(){var H=document.documentElement,t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';try{var v=localStorage.getItem('kk-theme');if(v==='light'||v==='dark')t=v;}catch(e){}H.setAttribute('data-theme',t);H.style.colorScheme=t;try{var l=localStorage.getItem('kk-lang');if(l)H.lang=l==='zh'?'zh-Hant':l==='pt'?'pt-PT':l;}catch(e){}if(!document.createElement('canvas').getContext)H.className+=' kk-xpl-nocv';})();</script>
 <style>
 :root{--bg:#0E0E11;--surface:#17171C;--surface-2:#1F1F26;--line:#2A2A33;--fg:#F4F3F1;--muted:#9A99A3;--accent:#FF5A5F;--accent-ink:#FFFFFF;--font:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
 --x-sea:#15151B;--x-land:#2A2A33;--x-on:#FF5A5F;--x-onh:#FF8A8E;--x-edge:#0E0E11;--x-grat:rgba(255,255,255,.06);--x-txt:#F4F3F1;--x-halo:rgba(14,14,17,.85);--x-rim:rgba(255,90,95,.35);--x-font:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
