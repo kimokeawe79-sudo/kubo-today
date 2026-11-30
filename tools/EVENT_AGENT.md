@@ -34,7 +34,26 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
    run it for real. Delete `changes.json` afterwards.
    Only remove or change an event when its page (or the official
    venue/promoter page) clearly says so. A page that fails to load once
-   (timeout, 5xx, bot block) is not proof of cancellation: leave it alone.
+   (timeout, 5xx, bot block) is not proof of cancellation on its own.
+
+   **Blocked pages are common** (AXS, Ticketmaster, Live Nation, some
+   Eventbrite pages return 403 to automated fetches). When the event page
+   can't be read, don't stop there:
+   - Web-search `"<event name>" <venue> cancelled` (and `postponed`). Search
+     result titles/snippets from the ticketer's own page (e.g. a title or
+     snippet showing a cancelled status on axs.com or ticketmaster.com) count
+     as the event page saying so.
+   - Check the venue's own website calendar (e.g. thewarfieldtheatre.com,
+     the venue's /events page), which is usually not blocked.
+   - Remove the event when the ticketer's own page **or** the venue's own
+     calendar says cancelled. Aggregators (Bandsintown, Songkick, concert
+     listing and resale sites) often lag behind: they never outweigh the
+     venue or primary ticketer, and on their own are not enough to remove.
+
+   **Sweep for cancellations every run.** Besides the soonest events, for each
+   region also web-search `<city> concert cancelled` / `show cancelled` /
+   `event cancelled` news from the last two weeks, and check any big shows in
+   the next 60 days that match (headline acts, holiday parties, festivals).
 6. Commit with a message like
    `Refresh events: +N added, ~M updated, -K cancelled (regions)` and push to
    `main`. If `git push` is rejected because the cleanup workflow pushed
