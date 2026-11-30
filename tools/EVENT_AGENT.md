@@ -19,7 +19,26 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
    `python3 tools/add_events.py new_events.json --dry-run`, check the output,
    then run it again without `--dry-run`. Duplicates and past events are
    skipped automatically. Delete `new_events.json` afterwards.
-5. Commit with a message like `Refresh events: +N (regions)` and push to `main`.
+5. Re-check existing events in the same regions for cancellations and
+   changes. `python3 tools/update_events.py --list <region> --days 21` lists
+   upcoming events soonest first with their URLs. Open the event pages
+   (soonest first, roughly 15–25 per region per run) and look for:
+   - **Cancelled**, called off, page gone (404 / "event not found"), or
+     postponed with no new date → remove it.
+   - **Changed** date, time, venue, price, or ticket link → update it.
+     A postponed event with a new date is an update of `s`/`e`, not a removal.
+   Write the results to `changes.json`, for example:
+   `[{"id": "ny-some-show-2026-12-04", "remove": true, "reason": "cancelled"},
+     {"id": "la-other-show-2026-12-10", "set": {"s": "2026-12-17", "t": "8pm"}}]`
+   Run `python3 tools/update_events.py changes.json --dry-run`, check it, then
+   run it for real. Delete `changes.json` afterwards.
+   Only remove or change an event when its page (or the official
+   venue/promoter page) clearly says so. A page that fails to load once
+   (timeout, 5xx, bot block) is not proof of cancellation: leave it alone.
+6. Commit with a message like
+   `Refresh events: +N added, ~M updated, -K cancelled (regions)` and push to
+   `main`. If `git push` is rejected because the cleanup workflow pushed
+   first, run `git pull --rebase` and push again.
 
 ## Event fields
 
@@ -42,4 +61,5 @@ Sports, Markets, Holiday, plus a few others; reuse an existing one.
 - Only add events you found on a real page during this run; never invent or
   guess details. Leave an optional field out rather than guess it.
 - Use the event's own page for `u`; ticket link in `tix` when different.
-- Don't edit HTML or other `a/` files; only the two tools above change data.
+- Don't edit HTML or other `a/` files; only the three tools
+  (`prune_expired.py`, `add_events.py`, `update_events.py`) change data.
