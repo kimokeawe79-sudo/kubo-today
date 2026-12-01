@@ -263,7 +263,7 @@ html.kk-r2 body .kx-ph:not([src]) { display: none !important; }
 html.kk-r2 body .kk-art.kx-has-ph:not(.kx-ph-on)::after { display: none !important; }
 /* real photo (inserted by kubo-ui.js) */
 html.kk-r2 body img.u-ph {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: 0;
   opacity: 0; transition: opacity .3s ease;
 }
 html.kk-r2 body img.u-ph.u-on { opacity: 1; }
@@ -411,3 +411,16 @@ html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list article.ev {
 html.kk-r2.kk-mob:not(.kk-evrows) body #list article.ev {
   contain-intrinsic-size: auto 155px !important; contain-intrinsic-block-size: auto 155px !important;
 }
+
+/* KUBO Picks photos */
+html.kk-r2 body section#picks .pk-art { position: relative !important; overflow: hidden !important; }
+html.kk-r2 body section#picks .pk-art > :not(img.u-ph) { z-index: 2; }
+html.kk-r2 body section#picks .pk-art.u-has-photo .pk-glyph { display: none !important; }
+html.kk-r2 body section#picks .pk-art.u-has-photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%);
+}
+html.kk-r2 body section#picks .pk-art.u-has-photo .pk-dt { color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+
+/* "Photo: …" credit only when a photo is actually showing */
+html.kk-r2 body #list article.kk-card:not(:has(.u-has-photo)) a.kx-cr { display: none !important; }

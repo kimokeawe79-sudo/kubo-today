@@ -65,18 +65,40 @@
     card.querySelectorAll('.kk-meta2 span, .kk-sub, .meta').forEach(tidyText);
   }
 
-  function run(root) {
-    (root || document).querySelectorAll('article.kk-card').forEach(enhance);
+  /* KUBO Picks: look the event up by id and use its photo */
+  var IMG = null;
+  function imgFor(id) {
+    if (!IMG) {
+      try { if (typeof EV === 'undefined' || !EV.length) return null; } catch (e) { return null; }
+      IMG = {}; EV.forEach(function (e) { if (e && e.img) IMG[e.id] = e.img; });
+    }
+    return IMG[id] || null;
+  }
+  function enhancePick(b) {
+    if (b.dataset.uDone) return;
+    var src = imgFor(b.getAttribute('data-kkev'));
+    if (IMG) b.dataset.uDone = '1';
+    if (src) addPhoto(b.querySelector('.pk-art'), big(src));
+  }
+
+  function run() {
+    var list = document.getElementById('list');
+    (list || document).querySelectorAll('article.kk-card').forEach(enhance);
+    var pk = document.getElementById('picks');
+    if (pk) pk.querySelectorAll('button.pick[data-kkev]').forEach(enhancePick);
   }
 
   function start() {
     run();
-    var list = document.getElementById('list') || document.body;
     var pending = false;
-    new MutationObserver(function () {
+    var mo = new MutationObserver(function () {
       if (pending) return; pending = true;
-      requestAnimationFrame(function () { pending = false; run(list); });
-    }).observe(list, { childList: true, subtree: true });
+      requestAnimationFrame(function () { pending = false; run(); });
+    });
+    ['list', 'picks'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, { childList: true, subtree: true });
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
