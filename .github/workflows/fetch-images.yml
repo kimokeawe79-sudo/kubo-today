@@ -23,12 +23,14 @@ jobs:
           python-version: "3.12"
       - name: Fetch share images for upcoming events
         run: python3 tools/fetch_images.py --limit 1500
+      - name: Artist photos for music events still without one
+        run: python3 tools/artist_images.py --limit 3000
       - name: Commit changes
         run: |
           if git diff --quiet; then echo "No new images."; exit 0; fi
           git config user.name "kubo-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A a tools/.img_misses.json
+          git add -A a tools/.img_misses.json tools/.artist_cache.json
           git commit -m "Add event photos ($(date -u +%F\ %H:%MZ))"
           git pull --rebase
           git push
