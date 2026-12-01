@@ -208,9 +208,9 @@ html.kk-r2 body section#picks .pick-row { gap: 14px !important; }
 html.kk-r2 body section#picks button.pick {
   border-radius: var(--u-r-lg) !important; border: 1px solid var(--u-line) !important;
   background: var(--u-surface) !important; box-shadow: var(--u-shadow) !important; overflow: hidden !important;
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: box-shadow .18s ease, border-color .18s ease;
 }
-html.kk-r2 body section#picks button.pick:hover { transform: translateY(-2px); box-shadow: var(--u-shadow-lg) !important; }
+html.kk-r2 body section#picks button.pick:hover { border-color: var(--u-line-strong) !important; box-shadow: var(--u-shadow-lg) !important; }
 html.kk-r2 body section#picks .pk-art {
   background: linear-gradient(135deg, var(--u-art-a), var(--u-art-b)) !important;
 }
@@ -228,10 +228,10 @@ html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list section.day {
 html.kk-r2 body #list article.kk-card {
   background: var(--u-surface) !important; border: 1px solid var(--u-line) !important;
   border-radius: var(--u-r-lg) !important; box-shadow: var(--u-shadow) !important; overflow: hidden !important;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s;
+  transition: box-shadow .18s ease, border-color .18s;
 }
 html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list article.kk-card:hover {
-  transform: translateY(-3px); box-shadow: var(--u-shadow-lg) !important; border-color: var(--u-line-strong) !important;
+  box-shadow: var(--u-shadow-lg) !important; border-color: var(--u-line-strong) !important;
 }
 html.kk-r2 body #list article.kk-card.is-pick { border-color: var(--u-line) !important; }
 
