@@ -69,19 +69,7 @@
     (root || document).querySelectorAll('article.kk-card').forEach(enhance);
   }
 
-  /* compact filters on desktop by default (visitor's own choice is kept) */
-  function foldDefault() {
-    try { if (localStorage.getItem('kk-fold') !== null) return; } catch (e) { return; }
-    if (H.classList.contains('kk-mob')) return;
-    var fl = document.querySelector('.filters'), b = document.getElementById('kkFold');
-    if (!fl || !b) return;
-    fl.classList.add('kk-folded'); b.setAttribute('aria-expanded', 'false');
-    var tx = b.querySelector('.kk-foldtx'); if (tx) tx.textContent = 'Show filters';
-  }
-
   function start() {
-    /* run after the site's own filter-fold init, which runs on DOMContentLoaded */
-    setTimeout(foldDefault, 0); setTimeout(foldDefault, 400);
     run();
     var list = document.getElementById('list') || document.body;
     var pending = false;

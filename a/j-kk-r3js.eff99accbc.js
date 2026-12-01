@@ -669,7 +669,7 @@ function mount(force){
   parents.forEach(par=>{[['kzopen','1','pillK'],['kzopen','trip','pillT'],['kzlang','1','pillL']].forEach(([a,v,k])=>{
     let el=par.querySelector('[data-'+a+'="'+v+'"]');
     if(!el){const ref=par.querySelector('button:not([data-kzopen]):not([data-kzlang])');el=document.createElement('button');el.type='button';el.className=ref?ref.className:'';el.setAttribute('data-'+a,v);par.insertBefore(el,par.lastElementChild&&par.children.length>1?par.lastElementChild:null);}
-    if(el.textContent!==t(k))el.textContent=t(k);});});
+    {const v=t(k);if(el.dataset.kzT!==v){if(/<[a-z]/i.test(v))el.innerHTML=v;else el.textContent=v;el.dataset.kzT=v;}}});});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('.kz-lpop');if(p)p.remove();}});
 function route(){const h=(location.hash||'').slice(1);if(/^trip-[a-z0-9]{4,12}$/.test(h)&&!window.__kzRouted){window.__kzRouted=h;openShared(h.slice(5));return;}
