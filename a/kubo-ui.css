@@ -401,3 +401,13 @@ html.kk-r2 body footer a { color: var(--u-muted) !important; }
 @media (prefers-reduced-motion: reduce) {
   html.kk-r2 body * { transition: none !important; }
 }
+
+/* ---------- Smooth scrolling: off-screen cards are skipped by the browser
+   (content-visibility). Give it the real card size so nothing jumps when
+   cards scroll into view. "auto" remembers each card's size once seen. */
+html.kk-r2:not(.kk-mob):not(.kk-evrows) body #list article.ev {
+  contain-intrinsic-size: auto 550px !important; contain-intrinsic-block-size: auto 550px !important;
+}
+html.kk-r2.kk-mob:not(.kk-evrows) body #list article.ev {
+  contain-intrinsic-size: auto 155px !important; contain-intrinsic-block-size: auto 155px !important;
+}
