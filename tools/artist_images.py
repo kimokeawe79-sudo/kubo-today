@@ -86,7 +86,8 @@ def lookup(artist):
         if '/images/artist//' in pic or not pic.startswith('https://'):
             return None  # Deezer placeholder, no real photo
         if fans >= (20000 if short else 1500):
-            return pic
+            # cdn-images.dzcdn.net refuses some full-size images; e-cdns-images serves them all
+            return pic.replace('https://cdn-images.dzcdn.net/', 'https://e-cdns-images.dzcdn.net/')
         return None
     return None
 

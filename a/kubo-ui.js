@@ -38,7 +38,12 @@
       if (img.naturalWidth < 120) { BAD[src] = 1; img.remove(); return; } /* tiny = icon/logo */
       img.classList.add('u-on'); slot.classList.add('u-has-photo');
     };
-    img.onerror = function () { BAD[src] = 1; img.remove(); };
+    img.onerror = function () {
+      if (/^https:\/\/cdn-images\.dzcdn\.net\//.test(img.src)) {   /* Deezer: try its other image server once */
+        img.src = img.src.replace('https://cdn-images.dzcdn.net/', 'https://e-cdns-images.dzcdn.net/'); return;
+      }
+      BAD[src] = 1; img.remove();
+    };
     img.src = src;
     slot.insertBefore(img, slot.firstChild);
     if (img.complete && img.naturalWidth >= 120) { img.classList.add('u-on'); slot.classList.add('u-has-photo'); } /* cached: show at once */
