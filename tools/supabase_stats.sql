@@ -106,3 +106,46 @@ revoke all on public.stats_overview, public.stats_daily, public.stats_countries,
   public.stats_referrers, public.stats_devices, public.stats_screens, public.stats_languages,
   public.stats_timezones, public.stats_hours, public.stats_members_by_region, public.stats_members_by_interest,
   public.stats_members_by_age, public.stats_signups_daily from anon, authenticated;
+
+-- ---------- private stats page (kubo.today/stats/) ----------
+-- Only member accounts listed in "admins" can load the stats.
+create table if not exists public.admins (id uuid primary key references auth.users (id) on delete cascade);
+alter table public.admins enable row level security;
+revoke all on public.admins from anon, authenticated;
+
+create or replace function public.kubo_stats(days int default 30)
+returns json language plpgsql security definer set search_path = public as $$
+declare since timestamptz := now() - make_interval(days => greatest(1, least(days, 3650)));
+begin
+  if not exists (select 1 from admins where id = auth.uid()) then
+    raise exception 'not_admin:%', coalesce(auth.uid()::text, 'signed-out');
+  end if;
+  return json_build_object(
+    'days', days,
+    'overview', (select row_to_json(o) from stats_overview o),
+    'range', json_build_object(
+      'views', (select count(*) from visits where at > since),
+      'visitors', (select count(*) filter (where new_today) from visits where at > since),
+      'member_views', (select count(*) filter (where member) from visits where at > since),
+      'signups', (select count(*) from profiles where created_at > since)),
+    'daily', (select coalesce(json_agg(d order by d.day), '[]') from (
+        select (at at time zone 'America/Los_Angeles')::date as day, count(*) views, count(*) filter (where new_today) visitors
+        from visits where at > since group by 1) d),
+    'countries', (select coalesce(json_agg(x), '[]') from (select country k, count(*) v, count(*) filter (where new_today) u from visits where at > since group by 1 order by 2 desc) x),
+    'pages', (select coalesce(json_agg(x), '[]') from (select path k, count(*) v, count(*) filter (where new_today) u from visits where at > since group by 1 order by 2 desc limit 50) x),
+    'sources', (select coalesce(json_agg(x), '[]') from (select coalesce(nullif(ref, ''), '(direct)') k, count(*) v from visits where at > since group by 1 order by 2 desc limit 50) x),
+    'devices', (select coalesce(json_agg(x), '[]') from (select device k, count(*) v from visits where at > since group by 1 order by 2 desc) x),
+    'browsers', (select coalesce(json_agg(x), '[]') from (select browser k, count(*) v from visits where at > since group by 1 order by 2 desc) x),
+    'os', (select coalesce(json_agg(x), '[]') from (select os k, count(*) v from visits where at > since group by 1 order by 2 desc) x),
+    'screens', (select coalesce(json_agg(x), '[]') from (select screen k, count(*) v from visits where at > since group by 1 order by 2 desc limit 20) x),
+    'languages', (select coalesce(json_agg(x), '[]') from (select lang k, count(*) v from visits where at > since group by 1 order by 2 desc limit 30) x),
+    'timezones', (select coalesce(json_agg(x), '[]') from (select tz k, count(*) v from visits where at > since group by 1 order by 2 desc limit 40) x),
+    'hours', (select coalesce(json_agg(x order by x.k), '[]') from (select extract(hour from at at time zone 'America/Los_Angeles')::int k, count(*) v from visits where at > since group by 1) x),
+    'member_regions', (select coalesce(json_agg(x), '[]') from (select region k, count(*) v, count(*) filter (where newsletter) u from profiles group by 1 order by 2 desc) x),
+    'member_interests', (select coalesce(json_agg(x), '[]') from (select i k, count(*) v from profiles, unnest(interests) i group by 1 order by 2 desc) x),
+    'member_ages', (select coalesce(json_agg(x order by x.k), '[]') from (select age k, members v from stats_members_by_age) x),
+    'signups_daily', (select coalesce(json_agg(x order by x.k), '[]') from (select (created_at at time zone 'America/Los_Angeles')::date k, count(*) v from profiles where created_at > since group by 1) x)
+  );
+end $$;
+revoke all on function public.kubo_stats(int) from public, anon;
+grant execute on function public.kubo_stats(int) to authenticated;
