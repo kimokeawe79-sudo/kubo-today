@@ -1,3 +1,4 @@
+-- NOTE: member sign-up now uses the KUBO's Korner accounts (see a/kk-auth.js); this file is kept for reference.
 -- KUBO member profiles. Run once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Every sign-up on kubo.today creates a row here automatically.
 

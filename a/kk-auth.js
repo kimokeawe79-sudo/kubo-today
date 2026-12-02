@@ -1,16 +1,16 @@
 /* KUBO member gate: visitors create a free profile (or sign in) to see the site.
-   Accounts live in Supabase (auth + a "profiles" table, see tools/supabase_setup.sql).
-   Fill in SB_URL and SB_KEY (the project's public "anon" / publishable key,
-   never the service_role key). With them empty the gate is off. */
+   Accounts are the site's KUBO's Korner accounts (j-kk-sb.js, window.kkSB), so there is
+   one login for the gate, saved events, reviews and trips. Extra profile fields and
+   consents are stored on the account (user metadata).
+   Visit statistics go to the separate "kubo" stats project (STATS_URL/STATS_KEY). */
 (function () {
   'use strict';
-  var SB_URL = 'https://sjevhibppvqcsrsvphkl.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZXZoaWJwcHZxY3Nyc3ZwaGtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAyNjgsImV4cCI6MjExMTc2NjI2OH0._edxH4V9RCx8C9KLwziHGEf1LJZlUxEnoyAHB1awhXs';
-  var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-  var STORE = 'kubo-auth';
+  var STATS_URL = 'https://sjevhibppvqcsrsvphkl.supabase.co';
+  var STATS_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZXZoaWJwcHZxY3Nyc3ZwaGtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAyNjgsImV4cCI6MjExMTc2NjI2OH0._edxH4V9RCx8C9KLwziHGEf1LJZlUxEnoyAHB1awhXs';
+  var STORE = 'sb-tmvmqszovjqudpdpnwlw-auth-token'; /* Korner session (same key j-kk-sb.js uses) */
   var TERMS_VERSION = '2026-12-02';
   var H = document.documentElement;
-  if (!SB_URL || !SB_KEY) return;
+  try { localStorage.removeItem('kubo-auth'); } catch (e) {} /* old gate session, no longer used */
   /* visit statistics: one row per page view, no cookies, no IP stored (country is added server-side) */
   (function () {
     try {
@@ -32,8 +32,8 @@
         member: !!(function () { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.refresh_token; } catch (e) { return false; } })(),
         new_today: fresh
       };
-      fetch(SB_URL + '/rest/v1/visits', { method: 'POST', keepalive: true,
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      fetch(STATS_URL + '/rest/v1/visits', { method: 'POST', keepalive: true,
+        headers: { apikey: STATS_KEY, Authorization: 'Bearer ' + STATS_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify(row) }).catch(function () {});
     } catch (e) {}
   })();
@@ -56,24 +56,27 @@
     } catch (e) { return false; }
   }
 
-  var client = null, libP = null;
+  /* use the Korner client from j-kk-sb.js (loads with the page) */
+  var libP = null;
   function lib() {
     if (!libP) libP = new Promise(function (ok, bad) {
-      if (window.supabase && window.supabase.createClient) return ok();
-      var s = document.createElement('script'); s.src = LIB; s.async = true;
-      s.onload = ok; s.onerror = function () { bad(new Error('Could not reach the sign-in service. Check your connection and try again.')); };
-      (document.head || H).appendChild(s);
-    }).then(function () {
-      if (!client) client = window.supabase.createClient(SB_URL, SB_KEY, {
-        auth: { storageKey: STORE, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      });
-      return client;
-    });
+      var t0 = Date.now();
+      (function wait() {
+        if (window.kkSB && window.kkSB.ready) return ok(window.kkSB);
+        if (Date.now() - t0 > 15000) return bad(new Error('Could not reach the sign-in service. Check your connection and try again.'));
+        setTimeout(wait, 100);
+      })();
+    }).then(function (k) { return k.ready.then(function () {
+      var c = k.client && k.client();
+      if (!c) throw new Error('Sign-in is unavailable right now. Please try again in a minute.');
+      return c;
+    }); });
     return libP;
   }
   window.kuboSignOut = function () {
-    lib().then(function (c) { return c.auth.signOut(); }).catch(function () {})
-      .then(function () { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); });
+    var done = function () { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); };
+    try { if (window.kkSB && kkSB.signOut) return Promise.resolve(kkSB.signOut()).catch(function () {}).then(done); } catch (e) {}
+    done();
   };
 
   function addSignOut() {
@@ -164,7 +167,8 @@
     '<label class="f" for="g-em2">Email</label><input id="g-em2" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required>' +
     '<label class="f" for="g-pw2">Password</label><input id="g-pw2" name="pw" type="password" autocomplete="current-password" required>' +
     '<button class="go" type="submit">Sign in</button>' +
-    '<button class="lnk" type="button" data-forgot>Forgot password?</button><p class="g-err" role="alert"></p></form>';
+    '<button class="lnk" type="button" data-forgot>Forgot password?</button> &nbsp;·&nbsp; <button class="lnk" type="button" data-magic>Email me a sign-in link</button>' +
+    '<p class="g-err" role="alert"></p></form>';
   var RESET =
     '<form data-v="reset" novalidate><p class="g-sub">Choose a new password.</p>' +
     '<label class="f" for="g-pw3">New password</label><input id="g-pw3" name="pw" type="password" autocomplete="new-password" minlength="8" required>' +
@@ -187,6 +191,7 @@
     body.innerHTML = v === 'up' ? SIGNUP : v === 'in' ? SIGNIN : RESET;
     var f = body.querySelector('form'); f.addEventListener('submit', submit);
     var fg = f.querySelector('[data-forgot]'); if (fg) fg.addEventListener('click', forgot);
+    var mg = f.querySelector('[data-magic]'); if (mg) mg.addEventListener('click', magic);
     lib().catch(function () {}); /* warm up */
   }
   tabs.addEventListener('click', function (e) { var t = e.target.getAttribute('data-tab'); if (t) show(t); });
@@ -233,8 +238,10 @@
       lib().then(function (c) {
         return c.auth.signUp({ email: email, password: pw, options: {
           emailRedirectTo: location.origin + '/' + region + '/',
-          data: { first_name: first, last_name: last, birthday: bday, phone: phone, region: region,
-            interests: d.getAll('int'), terms_accepted: true, terms_version: TERMS_VERSION, newsletter: news }
+          data: { display_name: first + ' ' + last, birth_date: bday, /* fields the Korner profile uses */
+            newsletter: news ? { on: true, source: 'signup_gate', at: new Date().toISOString() } : null,
+            first_name: first, last_name: last, phone: phone, region: region, interests: d.getAll('int'),
+            terms_accepted: true, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() }
         } });
       }).then(function (r) {
         busy(f, false);
@@ -260,9 +267,18 @@
       lib().then(function (c) { return c.auth.updateUser({ password: np }); }).then(function (r) {
         busy(f, false);
         if (r.error) return fail(f, friendly(r.error));
+        document.querySelectorAll('.kk-auth').forEach(function (m) { m.remove(); }); /* Korner's own reset box */
         enter();
       }).catch(function (x) { busy(f, false); fail(f, friendly(x)); });
     }
+  }
+
+  function magic() {
+    var f = body.querySelector('form'), email = (f.querySelector('[name=email]').value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(f, 'Type your email above first, then tap "Email me a sign-in link".');
+    lib().then(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }); })
+      .then(function (r) { if (r.error) fail(f, /not found|signups not allowed/i.test(r.error.message) ? 'No profile with that email yet. Use Create profile.' : friendly(r.error)); else note(f, 'Check your email: we sent a sign-in link to ' + email + '.'); })
+      .catch(function (x) { fail(f, friendly(x)); });
   }
 
   function forgot() {
