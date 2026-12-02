@@ -94,7 +94,26 @@
     runPicks();
   }
 
+  /* the page re-renders KUBO Picks several times while sign-in syncs; skip rewrites that
+     would produce exactly the same picks, so badges and photos don't flash */
+  function guardPicks() {
+    var pk = document.getElementById('picks');
+    if (!pk || pk.__kkGuard) return;
+    var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (!d || !d.set) return;
+    pk.__kkGuard = true;
+    var last = null;
+    try {
+      Object.defineProperty(pk, 'innerHTML', {
+        configurable: true,
+        get: function () { return d.get.call(this); },
+        set: function (v) { v = String(v); if (v === last && this.firstChild) return; last = v; d.set.call(this, v); }
+      });
+    } catch (e) {}
+  }
+
   function start() {
+    guardPicks();
     run();
     var pending = false;
     var mo = new MutationObserver(function () {
