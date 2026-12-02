@@ -40,6 +40,7 @@
     img.onerror = function () { img.remove(); };
     img.src = src;
     slot.insertBefore(img, slot.firstChild);
+    if (img.complete && img.naturalWidth >= 120) { img.classList.add('u-on'); slot.classList.add('u-has-photo'); } /* cached: show at once */
   }
 
   var US = /,\s*(United States( of America)?|USA)\b\.?/g;
@@ -74,18 +75,22 @@
     }
     return IMG[id] || null;
   }
+  /* picks are rebuilt in place by the page's design layer, so check the slot itself every time */
   function enhancePick(b) {
-    if (b.dataset.uDone) return;
+    var art = b.querySelector('.pk-art');
+    if (!art || art.querySelector('img.u-ph')) return;
     var src = imgFor(b.getAttribute('data-kkev'));
-    if (IMG) b.dataset.uDone = '1';
-    if (src) addPhoto(b.querySelector('.pk-art'), big(src));
+    if (src) addPhoto(art, big(src));
+  }
+  function runPicks() {
+    var pk = document.getElementById('picks');
+    if (pk) pk.querySelectorAll('button.pick[data-kkev]').forEach(enhancePick);
   }
 
   function run() {
     var list = document.getElementById('list');
     (list || document).querySelectorAll('article.kk-card').forEach(enhance);
-    var pk = document.getElementById('picks');
-    if (pk) pk.querySelectorAll('button.pick[data-kkev]').forEach(enhancePick);
+    runPicks();
   }
 
   function start() {
@@ -95,10 +100,11 @@
       if (pending) return; pending = true;
       requestAnimationFrame(function () { pending = false; run(); });
     });
-    ['list', 'picks'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) mo.observe(el, { childList: true, subtree: true });
-    });
+    var list = document.getElementById('list');
+    if (list) mo.observe(list, { childList: true, subtree: true });
+    /* picks: re-add photos right away (before the next paint) whenever they are redrawn */
+    var pk = document.getElementById('picks');
+    if (pk) new MutationObserver(runPicks).observe(pk, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
