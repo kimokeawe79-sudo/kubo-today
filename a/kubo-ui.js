@@ -100,15 +100,43 @@
     var pk = document.getElementById('picks');
     if (!pk || pk.__kkGuard) return;
     var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-    if (!d || !d.set) return;
+    var ins = Element.prototype.insertAdjacentHTML;
+    if (!d || !d.set || !ins) return;
     pk.__kkGuard = true;
-    var last = null;
+    /* a render = innerHTML (KUBO Picks) followed by insertAdjacentHTML calls ("For you").
+       If a render repeats the previous one exactly, leave the DOM alone. */
+    var base = null, extra = [], skipping = false, idx = 0;
+    function rebuild(n) {
+      d.set.call(pk, base);
+      for (var k = 0; k < n; k++) ins.call(pk, extra[k][0], extra[k][1]);
+      extra.length = n;
+    }
     try {
       Object.defineProperty(pk, 'innerHTML', {
         configurable: true,
         get: function () { return d.get.call(this); },
-        set: function (v) { v = String(v); if (v === last && this.firstChild) return; last = v; d.set.call(this, v); }
+        set: function (v) {
+          v = String(v);
+          if (v === base && this.firstChild) {
+            skipping = true; idx = 0;
+            Promise.resolve().then(function () {   /* render finished: fewer extras than before? */
+              if (skipping && idx < extra.length) rebuild(idx);
+              skipping = false;
+            });
+            return;
+          }
+          skipping = false; base = v; extra = []; d.set.call(this, v);
+        }
       });
+      pk.insertAdjacentHTML = function (pos, html) {
+        html = String(html);
+        if (skipping) {
+          if (idx < extra.length && extra[idx][0] === pos && extra[idx][1] === html) { idx++; return; }
+          skipping = false; rebuild(idx);          /* this render differs: redo it for real */
+        }
+        extra.push([pos, html]);
+        return ins.call(this, pos, html);
+      };
     } catch (e) {}
   }
 
