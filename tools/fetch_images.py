@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Fill in event photos ("img") from each event's own page.
 
+Rule: an event's picture should be its OFFICIAL image (the event/ticket
+page's share image or poster) whenever one exists. Artist photos added by
+artist_images.py are only a fallback, so events that have one are checked
+again here and upgraded when the event page has an official image.
+
 For upcoming events without an "img", fetch the event page (u, else tix)
 and read the page's official share image (og:image / twitter:image). The
 image stays hosted by the ticket site; the card links back to the event page.
@@ -27,6 +32,7 @@ UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
 BLOCKED = ('ra.co', 'jambase.com', '19hz.info', 'songkick.com', 'ticketmaster.',
            'livenation.', 'axs.com', 'stubhub.', 'vividseats.', 'seatgeek.')
 GENERIC = re.compile(r'(logo|webclip|favicon|default|placeholder|apple-touch|og-default|share-default|sprite)', re.I)
+FALLBACK = ('dzcdn.net',)  # artist photos: replace with an official image when found
 META = re.compile(r'<meta\s[^>]*>', re.I)
 
 
@@ -35,6 +41,10 @@ def host(u):
         return urllib.parse.urlparse(u).hostname or ''
     except ValueError:
         return ''
+
+
+def is_fallback(img):
+    return bool(img) and any(f in host(img) for f in FALLBACK)
 
 
 def page_image(url):
@@ -78,7 +88,7 @@ def main():
     for p, (_, evs, _) in files.items():
         if '/d-ev-' in p:
             for e in evs:
-                if e.get('img'):
+                if e.get('img') and not is_fallback(e['img']):
                     used[e['img']] = used.get(e['img'], 0) + 1
 
     todo, seen = [], set()
@@ -86,13 +96,15 @@ def main():
         if '/d-ev-' not in p:
             continue
         for e in sorted(evs, key=lambda e: e['s']):
-            if e.get('img') or e['s'] > until or (e.get('e') or e['s']) < today or e['id'] in seen:
+            if (e.get('img') and not is_fallback(e['img'])) or e['s'] > until or (e.get('e') or e['s']) < today or e['id'] in seen:
                 continue
             url = next((u for u in (e.get('u'), e.get('tix'))
                         if u and u.startswith('http') and not any(b in host(u) for b in BLOCKED)), None)
             if not url or misses.get(url, 0) >= 2:
                 continue
             seen.add(e['id']); todo.append((e['id'], url))
+    fb = {e['id'] for _, evs, _ in files.values() for e in evs if is_fallback(e.get('img'))}
+    todo.sort(key=lambda t: t[0] in fb)  # events with no picture at all go first
     todo = todo[:args.limit]
     print(f'{len(todo)} pages to check')
 
@@ -125,7 +137,7 @@ def main():
     for p, (pre, evs, post) in files.items():
         changed = False
         for e in evs:
-            if e['id'] in got and not e.get('img'):
+            if e['id'] in got and (not e.get('img') or is_fallback(e['img'])):
                 e['img'] = got[e['id']]; changed = True
         if changed:
             with open(p, 'w', encoding='utf-8') as f:

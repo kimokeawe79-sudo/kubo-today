@@ -18,8 +18,8 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
 4. Write the new events to a JSON list (one object per event) and run
    `python3 tools/add_events.py new_events.json --dry-run`, check the output,
    then run it again without `--dry-run`. Duplicates and past events are
-   skipped automatically. Include `img` (the event page's official og:image /
-   share image, https only, not a site logo) whenever the page has one. Delete `new_events.json` afterwards.
+   skipped automatically. Every event needs `img` set to its **official** picture
+   or graphic whenever one exists (see the image rule below). Delete `new_events.json` afterwards.
 5. Re-check existing events in the same regions for cancellations and
    changes. `python3 tools/update_events.py --list <region> --days 21` lists
    upcoming events soonest first with their URLs. Open the event pages
@@ -77,6 +77,17 @@ Categories already in use: Live Music, Nightlife, Arts & Theater, Comedy,
 Sports, Markets, Holiday, plus a few others; reuse an existing one.
 
 ## Rules
+
+- **Image rule: use the official event picture or graphic whenever possible.**
+  Order of preference: (1) the event page's own image: its og:image / share
+  image, or the poster/flyer shown on the page; (2) the same event's image on
+  its ticket page (`tix`) or the venue's listing; (3) only if neither exists,
+  leave `img` out; `tools/artist_images.py` adds an artist photo as a fallback
+  and `tools/fetch_images.py` later swaps it for an official image if one
+  appears. Always https, never a site logo, favicon or generic banner reused
+  across many events. When re-checking an event (step 5) whose `img` is
+  missing or is an artist photo (`dzcdn.net`), add the official image with
+  `{"set": {"img": "..."}}` if the page has one.
 
 - Only add events you found on a real page during this run; never invent or
   guess details. Leave an optional field out rather than guess it.
