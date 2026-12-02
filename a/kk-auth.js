@@ -11,6 +11,32 @@
   var TERMS_VERSION = '2026-12-02';
   var H = document.documentElement;
   if (!SB_URL || !SB_KEY) return;
+  /* visit statistics: one row per page view, no cookies, no IP stored (country is added server-side) */
+  (function () {
+    try {
+      if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) return;
+      var ua = navigator.userAgent, today = new Date().toISOString().slice(0, 10), fresh = false;
+      try { if (localStorage.getItem('kk-vday') !== today) { fresh = true; localStorage.setItem('kk-vday', today); } } catch (e) {}
+      var ref = '';
+      try { var r = document.referrer && new URL(document.referrer); if (r && r.hostname !== location.hostname) ref = r.hostname.replace(/^www\./, ''); } catch (e) {}
+      var q = new URLSearchParams(location.search); if (!ref && q.get('utm_source')) ref = q.get('utm_source');
+      var hash = /^#[a-z]{2,6}$/.test(location.hash) ? location.hash : '';
+      var row = {
+        path: location.pathname + hash, ref: ref,
+        lang: (navigator.language || '').slice(0, 20),
+        tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+        device: /iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop',
+        browser: /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other',
+        os: /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'Other',
+        screen: screen.width + 'x' + screen.height,
+        member: !!(function () { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.refresh_token; } catch (e) { return false; } })(),
+        new_today: fresh
+      };
+      fetch(SB_URL + '/rest/v1/visits', { method: 'POST', keepalive: true,
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(row) }).catch(function () {});
+    } catch (e) {}
+  })();
   if (/^\/(terms|privacy)(\/|$)/.test(location.pathname)) return; /* always readable */
 
   var REGIONS = [['bay','SF Bay Area'],['nc','NorCal'],['sac','Sacramento'],['la','Los Angeles'],['sd','San Diego'],
