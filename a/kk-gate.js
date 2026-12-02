@@ -7,8 +7,8 @@
    is static, so the event data files themselves are still public). */
 (function () {
   'use strict';
-  var SALT = '';
-  var HASH = '';
+  var SALT = 'c3e303b707c87d49c3af0c5d6e82019b';
+  var HASH = '05fdd13ac65eba5e734169911be8255fb4765c91a351baea24369b4b33f826a4';
   var KEY = 'kk-gate';
   var H = document.documentElement;
   if (!HASH) return; /* no password set: site is open */
