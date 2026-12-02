@@ -28,16 +28,17 @@
     return src;
   }
 
+  var BAD = {}; /* photos that failed or were too small: never retry them */
   function addPhoto(slot, src) {
-    if (!slot || slot.querySelector('img.u-ph')) return;
+    if (!slot || !src || BAD[src] || slot.querySelector('img.u-ph')) return;
     var img = document.createElement('img');
     img.className = 'u-ph'; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.onload = function () {
-      if (img.naturalWidth < 120) { img.remove(); return; } /* tiny = icon/logo */
+      if (img.naturalWidth < 120) { BAD[src] = 1; img.remove(); return; } /* tiny = icon/logo */
       img.classList.add('u-on'); slot.classList.add('u-has-photo');
     };
-    img.onerror = function () { img.remove(); };
+    img.onerror = function () { BAD[src] = 1; img.remove(); };
     img.src = src;
     slot.insertBefore(img, slot.firstChild);
     if (img.complete && img.naturalWidth >= 120) { img.classList.add('u-on'); slot.classList.add('u-has-photo'); } /* cached: show at once */
