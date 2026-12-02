@@ -4,8 +4,8 @@
    never the service_role key). With them empty the gate is off. */
 (function () {
   'use strict';
-  var SB_URL = '';
-  var SB_KEY = '';
+  var SB_URL = 'https://sjevhibppvqcsrsvphkl.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqZXZoaWJwcHZxY3Nyc3ZwaGtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxOTAyNjgsImV4cCI6MjExMTc2NjI2OH0._edxH4V9RCx8C9KLwziHGEf1LJZlUxEnoyAHB1awhXs';
   var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   var STORE = 'kubo-auth';
   var TERMS_VERSION = '2026-12-02';

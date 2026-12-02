@@ -55,3 +55,6 @@ create or replace view public.newsletter_list with (security_invoker = true) as
   select email, first_name, last_name, region, interests, newsletter_consent_at
   from public.profiles where newsletter order by newsletter_consent_at;
 revoke all on public.newsletter_list from anon, authenticated;
+
+-- members can read/update their own row (needed on newer projects)
+grant select, update on public.profiles to authenticated;
