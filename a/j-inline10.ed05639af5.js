@@ -314,7 +314,7 @@ function reopen(){if(!OPEN.size)return;document.querySelectorAll('details').forE
 const _r=render;render=function(){recat();const y=window.scrollY;const r=_r.apply(this,arguments);post();market();arApply();reopen();if(OPEN.size&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);return r;};
 setInterval(()=>{const s0=sig;const cur=country()+'|'+eligible()+'|'+(prof?1:guest?2:0)+'|'+(st.lang||'');if(cur!==s0&&s0){try{render();}catch(e){}}},15000);
 try{render();}catch(e){}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{render();}catch(e){}}});
+let __kkHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){__kkHid=Date.now();return;}if(__kkHid&&Date.now()-__kkHid>600000){try{render();}catch(e){}}});
 })();
 
 ;(function(){window.__kkCol=window.__kkCol||{};function tog(h){const k=h.getAttribute('data-kkcol');window.__kkCol[k]=!window.__kkCol[k];const row=h.nextElementSibling;const c=!!window.__kkCol[k];h.setAttribute('aria-expanded',String(!c));if(row)row.hidden=c;}
