@@ -1709,8 +1709,8 @@ html.kk-r2.kk-evrows:not(.kk-mob) #list article.kk-card.is-pick .kk-th{box-shado
       if(!adm||!x){if(b)b.remove();return;}
       var on=!!x.pick,lab=on?'\u2605 Unpick':'\u2606 KUBO Pick';
       if(!b){b=document.createElement('button');b.type='button';b.className='kk-apick';b.dataset.kkapick=id;a.appendChild(b);}
-      if(b.textContent!==lab)b.textContent=lab;b.setAttribute('aria-pressed',String(on));
-      b.title=on?'Admin: remove KUBO Pick':'Admin: make this a KUBO Pick';b.setAttribute('aria-label',b.title);});}
+      /*KK-FLICKER: compare the label we wrote, not textContent (the icon script swaps the star for an svg)*/if(b.dataset.lab!==lab){b.dataset.lab=lab;b.textContent=lab;}var ap=String(on),tt=on?'Admin: remove KUBO Pick':'Admin: make this a KUBO Pick';
+      if(b.getAttribute('aria-pressed')!==ap)b.setAttribute('aria-pressed',ap);if(b.title!==tt){b.title=tt;b.setAttribute('aria-label',tt);}});}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kkapick]');if(!b)return;
     e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();toggle(b.dataset.kkapick);},true);
   var pend=false,lastD=-1e9;function soon(){/*KK-PERF:apick-soon*/if(pend)return;pend=true;setTimeout(function(){requestAnimationFrame(function(){pend=false;lastD=performance.now();decorate();});},Math.max(0,150-(performance.now()-lastD)));}
