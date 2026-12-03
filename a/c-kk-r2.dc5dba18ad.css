@@ -175,7 +175,7 @@ html.kk-r2 .kk-card .kk-eatwrap{display:block!important;margin:0!important;paddi
 html.kk-r2 .kk-card .kx-wx{font-size:12px;color:var(--kk-dimv)}
 .kk-th,.kk-rowact,.kk-sub,.kk-rowcat{display:none}
 /* ---- phone rows ---- */
-html.kk-r2.kk-mob article.kk-card{display:grid!important;grid-template-columns:56px minmax(0,1fr) auto!important;column-gap:16px!important;row-gap:2px;padding:14px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0;background:transparent;overflow:visible;align-items:center}
+html.kk-r2.kk-mob article.kk-card{display:grid!important;grid-template-columns:56px minmax(0,1fr) auto!important;column-gap:16px!important;row-gap:2px;padding:14px 16px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0;background:transparent;overflow:visible;align-items:center}
 html.kk-r2.kk-mob article.kk-card.is-pick{border-color:var(--line)!important}
 html.kk-r2.kk-mob .kk-art,html.kk-r2.kk-mob .kk-meta2,html.kk-r2.kk-mob .kk-cat2,html.kk-r2.kk-mob .kk-primary{display:none!important}
 html.kk-r2.kk-mob .kk-th{display:grid;place-items:center;grid-column:1;grid-row:1/span 4;width:56px;height:56px;border-radius:14px;color:#F4F3F1;background:radial-gradient(110% 110% at 100% 0%,color-mix(in srgb,var(--c) 85%,transparent),transparent 70%),#15151a}
