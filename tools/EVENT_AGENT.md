@@ -15,6 +15,22 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
    moshtix.com.au, quicket.co.za, eventbrite.com, computicket.com,
    ticketmelon.com, songkick.com, ticketweb.com, ticketbox.vn, dice.fm,
    eplus.jp, plus venue and city calendar sites.
+   **Eventbrite every run (all regions).** Eventbrite's search pages block
+   automated requests, so use the scanner, which reads Eventbrite's public
+   event sitemap and only pages it hasn't checked before:
+   `python3 tools/eventbrite_scan.py --out eb_events.json --limit 300`
+   Review every candidate before adding: drop low-value listings (private
+   dinners, generic bar specials, classes, webinars, MLM/networking, kids'
+   craft sessions), fix `c`, add `g`, `p` (price, from the page; the scanner
+   leaves it out) and `age` where the page says so, then add the good ones with
+   `add_events.py` (step 4). Commit `tools/.eventbrite_seen.json` with the data
+   so the next run skips pages already checked. If the scanner reports it was
+   blocked, fall back to web searches such as
+   `site:eventbrite.com <city> <festival|street fair|reggae|seed swap> <month>`
+   and read the event pages directly. Also search Eventbrite this way for the
+   KUBO Pick themes below in the California regions (`bay`, `la`, `sd`, `sac`,
+   `nc`, `cc`, `socal`) every run.
+
 4. Write the new events to a JSON list (one object per event) and run
    `python3 tools/add_events.py new_events.json --dry-run`, check the output,
    then run it again without `--dry-run`. Duplicates and past events are
@@ -57,7 +73,7 @@ The site is static (GitHub Pages); pushing to `main` publishes it within minutes
    the next 60 days that match (headline acts, holiday parties, festivals).
 6. Commit with a message like
    `Refresh events: +N added, ~M updated, -K cancelled (regions)` and push to
-   `main`. If `git push` is rejected because the cleanup workflow pushed
+   `main` (include `tools/.eventbrite_seen.json`). If `git push` is rejected because the cleanup workflow pushed
    first, run `git pull --rebase` and push again.
 
 ## Event fields
@@ -89,8 +105,17 @@ Sports, Markets, Holiday, plus a few others; reuse an existing one.
   missing or is an artist photo (`dzcdn.net`), add the official image with
   `{"set": {"img": "..."}}` if the page has one.
 
+- **Seed swaps are always KUBO Picks.** Seed swaps, seed shows, seed raves,
+  seed exchanges/expos and seed libraries (e.g. Terpnami in the Bay Area)
+  should be found and added in every region, and get `"pick": 1, "kpick": 1`
+  (featured pick, always shown in the KUBO Picks row). The site
+  also makes any event whose name matches these words a featured KUBO Pick
+  automatically. Other automatic picks by name/category: cannabis, reggae,
+  hip-hop, music festivals, street fairs, food and beer festivals; look for
+  these on Eventbrite and the other sources first.
 - Only add events you found on a real page during this run; never invent or
   guess details. Leave an optional field out rather than guess it.
 - Use the event's own page for `u`; ticket link in `tix` when different.
-- Don't edit HTML or other `a/` files; only the three tools
+- Don't edit HTML or other `a/` files; only the tools
   (`prune_expired.py`, `add_events.py`, `update_events.py`) change data.
+  `eventbrite_scan.py` only finds candidates; it never changes data itself.

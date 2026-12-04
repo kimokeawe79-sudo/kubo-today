@@ -34,7 +34,7 @@ window.kkScore=function(x,key){const ih=kkInHouse(x);const m=window.kkMember?kkM
   const w=0.5*Math.min(1,m.n/3);return {s:(1-w)*ih+w*avg,ih,m:avg,n:m.n};};
 const PLACE_KINDS=['Bikini Coffee'];
 /* KK-PICKS: KPREF cap-5 pool removed */
-const KPICKS=[/^grey area/i];const AQ=/aquarium|aquarius|sea life|artis|burgers.? zoo ocean|oceanarium|sealife/i;
+const KPICKS=[/^grey area/i,/*KK-SEEDPICK*/ /\bseed\s*(?:swaps?|shows?|raves?|exchanges?|expos?|librar(?:y|ies)|fairs?|festivals?)\b|\bterpnami\b/i];const AQ=/aquarium|aquarius|sea life|artis|burgers.? zoo ocean|oceanarium|sealife/i;
 /* KK-PICKS: KUBO Picks = Kimo's definition (not tied to any profile).
    Events: reggae, hip-hop, music festival, street fair, food festival, beer festival, or told directly
    (curated pick/kpick in the data, KPICKS names, or the admin "KUBO Pick" button).
@@ -44,6 +44,7 @@ const KK_MUSIC_WORDS=/music|jazz|blues|beats|rhythm|sound|rave|edm|\bdj\b|concer
 function kkPickWhy(x){if(!x||x.adult||PLACE_KINDS.includes(x.c))return '';
   const n=String(x.n||''),c=x.c||'',g=x.g||'';
   /*KK-CANNAPICK*/if((c||'').toLowerCase()==='cannabis'||/\b(?:cannabis|marijuana)\b/i.test(n)||/\bhash\s*holes?\b/i.test(n)||/\bhashholes?\b/i.test(n)||/h@sh\s*h0le/i.test(n))return 'cannabis';
+  /*KK-SEEDPICK: seed swaps / seed shows (e.g. Terpnami) are always KUBO Picks*/if(/\bseed\s*(?:swaps?|shows?|raves?|exchanges?|expos?|librar(?:y|ies)|fairs?|festivals?)\b|\bterpnami\b/i.test(n))return 'seeds';
   if((g==='Reggae/Island'||/\breggae\b/i.test(n))&&!/reggaet[oó]n/i.test(n))return 'reggae';
   const ex=KK_EXCL.test(n+' '+(x.nt||''));
   if(!ex&&(g==='Hip-Hop/Rap'||/\bhip[\s-]?hop\b/i.test(n)))return 'hiphop';
