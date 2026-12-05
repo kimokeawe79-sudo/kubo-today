@@ -47,6 +47,11 @@ GEO = {
     'tx': (31.00, -98.50, 750), 'co': (39.30, -105.50, 320), 'atl': (33.75, -84.40, 110),
     'slc': (40.70, -111.90, 130), 'nola': (29.95, -90.10, 110),
 }
+CA_REGIONS = {'bay', 'sac', 'nc', 'cc', 'la', 'sd', 'socal'}
+STATE = {  # US states outside California -> region (others: not covered)
+    'NV': 'lv', 'OR': 'pnw', 'WA': 'pnw', 'HI': 'hi', 'NY': 'ny', 'NJ': 'ny', 'FL': 'mia',
+    'TX': 'tx', 'CO': 'co', 'GA': 'atl', 'UT': 'slc', 'LA': 'nola',
+}
 COUNTRY = {
     'JP': 'jp', 'TW': 'tw', 'MX': 'mx', 'PA': 'pa', 'PR': 'pr', 'NZ': 'nz', 'TH': 'th',
     'VN': 'vn', 'ID': 'idn', 'AU': 'au', 'CR': 'cr', 'CO': 'col', 'ZA': 'za', 'BE': 'be',
@@ -59,8 +64,8 @@ CATS = [  # (slug/name regex, category) — first match wins; review before addi
     (r'comedy|stand-?up|improv', 'Comedy'),
     (r'festival|fest\b', 'Festivals'),
     (r'food|beer|wine|brew|taco|tasting', 'Food & Drink'),
-    (r'christmas|holiday|nye|new year|hanukkah|kwanzaa', 'Holiday'),
-    (r'rave|techno|house|edm|\bdj\b|club|party|nightlife', 'Nightlife'),
+    (r'rave|techno|house|edm|\bdj\b|club|party|nightlife|nye|new year|masquerade', 'Nightlife'),
+    (r'christmas|holiday|hanukkah|kwanzaa', 'Holiday'),
     (r'concert|music|band|jazz|blues|reggae|hip.?hop|rap|funk|soul|live', 'Live Music'),
     (r'art|gallery|theat|dance|film', 'Arts & Theater'),
 ]
@@ -81,13 +86,22 @@ def km(a, b, c, d):
     return 12742 * math.asin(math.sqrt(h))
 
 
-def region_of(lat, lon, country):
+def region_of(lat, lon, country, state=None):
     if country and country.upper() in COUNTRY:
         return COUNTRY[country.upper()]
-    if lat is None or (country and country.upper() != 'US'):
+    if lat is None or (country and country.upper() not in ('US', 'USA', 'UNITED STATES')):
         return None
+    st = (state or '').strip().upper()
+    if st and st not in ('CA', 'CALIFORNIA'):
+        r = STATE.get(st)
+        if not r:
+            return None
+        clat, clon, rad = GEO[r]
+        return r if km(lat, lon, clat, clon) <= rad else None
     best = None
     for r, (clat, clon, rad) in GEO.items():
+        if st and r not in CA_REGIONS:
+            continue
         d = km(lat, lon, clat, clon)
         if d <= rad and (best is None or d < best[0]):
             best = (d, r)
@@ -151,6 +165,7 @@ def parse_event(url, page):
         'venue': html.unescape(loc.get('name') or '').strip(),
         'street': html.unescape(addr.get('streetAddress') or '').strip(),
         'city': addr.get('addressLocality') or '', 'country': country,
+        'state': addr.get('addressRegion') or '',
         'lat': lat, 'lon': lon, 'img': ev.get('image'), 'desc': html.unescape(ev.get('description') or '').strip(),
         'organizer': (ev.get('organizer') or {}).get('name') if isinstance(ev.get('organizer'), dict) else None,
     }, None
@@ -245,7 +260,7 @@ def main():
         except ValueError:
             seen[u] = 'bad date'
             continue
-        r = region_of(x['lat'], x['lon'], x['country'])
+        r = region_of(x['lat'], x['lon'], x['country'], x['state'])
         seen[u] = r or 'outside'
         if ed < today or sd > horizon:
             # keep far-future ones unseen so a later run can add them
