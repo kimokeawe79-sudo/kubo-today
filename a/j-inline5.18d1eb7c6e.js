@@ -144,7 +144,7 @@ function nearbyHtml(x,cls){const n=nearby(x);if(!n)return '';const t=L();
 function show(el,reg){if(!el)return;const on=!!DATA[reg];el.hidden=!on;if(on){el.dataset.jgRegion=reg;el.innerHTML=html(reg);}}
 const NO_DELIVERY=/stadium|arena|ballpark|\bfield\b|speedway|raceway|dome|coliseum|fairground|motor ?sports|levi'?s|oracle park|chase center|sap center|golden 1|kia forum|crypto\.com|honda center|pechanga|sofi|petco|dodger|aloha stadium|ching athletics|stan sheriff|drag strip|golf club|botanical|national park|state park|beach|trail|harbor cruise|bay \(|at sea/i;
 function instacartOk(x){if(!x||isFoodEvent(x)||x.r==='jp'||(x.r==='adult'&&x.a&&/Japan|日本/.test(x.a)))return false;const v=(x.v||'')+' '+(x.n||'');if(!x.v||/various|see event|tba|online|virtual/i.test(x.v))return false;return !NO_DELIVERY.test(v);}
-function eatBtn(x){const n=nearby(x),ic=instacartOk(x);if(!x)return '';const extra=window.kkExtras?kkExtras.rowBtns(x):'';
+function eatBtn(x){const n=nearby(x)||(x&&window.kkFoodPopHtml?{five:1}:null),ic=instacartOk(x);if(!x)return '';const extra=window.kkExtras?kkExtras.rowBtns(x):'';
   const ig=x.ig&&/^https:\/\/(www\.)?instagram\.com\//.test(x.ig)?`<a class="jg-eat jg-ig" href="${esc(x.ig)}" target="_blank" rel="noopener">Instagram</a>`:'';
   return `<div class="jg-eatrow">${extra}${ig}${n?`<button type="button" class="jg-eat" data-jgeat="${esc(x.id)}" aria-expanded="false">${esc(L().eat)}</button>`:''}${ic?`<button type="button" class="jg-eat jg-ic" data-jgdel="${esc(x.id)}" aria-expanded="false">Delivery</button>`:''}</div>${n?'<div class="jg-eatbox" hidden></div>':''}${ic?'<div class="jg-delbox" hidden></div>':''}`;}
 function deliveryHtml(x){const addr=(x.v||'').trim();const q=encodeURIComponent(addr);
@@ -210,7 +210,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const box=b.closest('.kk-eatwrap')&&b.closest('.kk-eatwrap').querySelector('.jg-eatbox');if(!box)return;const open=b.getAttribute('aria-expanded')==='true';
   if(open){box.hidden=true;b.setAttribute('aria-expanded','false');return;}
   const x=(typeof BY_ID!=='undefined'&&BY_ID[b.dataset.jgeat])||(typeof EV!=='undefined'&&EV.find(y=>y.id===b.dataset.jgeat));
-  box.innerHTML=nearbyHtml(x);box.hidden=false;b.setAttribute('aria-expanded','true');},true);
+  box.innerHTML=window.kkFoodPopHtml?`<section class="jg jg-near kk-pop">${kkFoodPopHtml(x)}</section>`:nearbyHtml(x);box.hidden=false;b.setAttribute('aria-expanded','true');},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-jgr]');if(!b)return;const reg=b.dataset.jgr;
   const s=state[reg]||(state[reg]={area:DATA[reg].areas[0].k,tab:'food'});
   if(b.dataset.jgedit){s.edit=!s.edit;}else if(b.dataset.jga){if(s.area===b.dataset.jga)s.closed=!s.closed;else{s.area=b.dataset.jga;s.closed=false;}}else if(b.dataset.jgtd){s.td=b.dataset.jgtd;}else if(b.dataset.jgt)s.tab=b.dataset.jgt;else if(b.dataset.jgopen){s.area=b.dataset.jgopen;s.tab='food';s.closed=false;}
