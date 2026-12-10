@@ -104,6 +104,10 @@
     return;
   }
 
+  /* Sign-up wall turned off (owner 2026-12-10): the site uses one shared password instead (kk-pass-gate in each page).
+     Still opens for password-reset and email-confirmation links so existing Korner accounts keep working. */
+  if (!recovering && !/access_token|code=/.test(location.hash + location.search)) return;
+
   /* ---------- gate ---------- */
   H.classList.add('u-locked');
   var css = document.createElement('style');
