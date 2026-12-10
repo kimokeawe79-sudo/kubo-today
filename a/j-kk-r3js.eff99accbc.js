@@ -81,6 +81,8 @@ const vnEv=x=>{try{return (typeof VN==='function'?VN(x):x.v)||x.v||'';}catch(e){
 const CH=TR.chrome||{};
 try{Object.keys(CH).forEach(l=>{const m=CH[l]||{};const mm={};Object.keys(m.left||{}).forEach(k=>{mm[k.replace(/^@/,'')]=m.left[k];});
  if(l==='ja')Object.assign(JA,mm);else if(l==='es')Object.assign(ES,mm);else if(l==='it')Object.assign(IT,mm);else if(l==='fr'){if(m.cal&&m.kkx)KKX_DATA.fr=Object.assign({},m.cal,{D:Object.assign({},m.kkx,mm)});}else if(KKX_DATA[l])Object.assign(KKX_DATA[l].D,mm);});}catch(e){}
+/* French dates arrive here, after the first list draw: redraw once so day headings are in French */
+try{if(typeof st!=='undefined'&&st.lang==='fr'&&KKX_DATA.fr&&typeof render==='function'){if(window.__kkList)window.__kkList.sig='';render();}}catch(e){}
 const TXN=new WeakMap(),ATT=new WeakMap();
 function domTr(){
   const l=lang(),map=l==='en'?null:(CH[l]&&CH[l].left)||{};
