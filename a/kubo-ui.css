@@ -424,3 +424,8 @@ html.kk-r2 body section#picks .pk-art.u-has-photo .pk-dt { color: #fff !importan
 
 /* "Photo: …" credit only when a photo is actually showing */
 html.kk-r2 body #list article.kk-card:not(:has(.u-has-photo)) a.kx-cr { display: none !important; }
+
+/* Card extra info (verified on, description, lineup, photo credit) spans the full card width
+   instead of falling into the 56px icon column of the card grid (2026-12-10). */
+html.kk-r2 article.kk-card .kx-info{grid-column:1/-1!important;min-width:0!important;width:auto!important;max-width:100%!important}
+html.kk-r2 article.kk-card .kx-info a,html.kk-r2 article.kk-card .kx-info p,html.kk-r2 article.kk-card .kx-info dd{overflow-wrap:anywhere}
