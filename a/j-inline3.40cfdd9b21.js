@@ -181,10 +181,10 @@ function priceHtml(x){
 
 const GICON={'Hip-Hop/Rap':'hiphop','Reggae/Island':'reggae','Hawaiian':'reggae','Pop':'pop','Metal/Punk':'metal','Rock':'grunge','Indie/Alternative':'retro','Folk/Acoustic':'folk','Jazz':'jazz','Classical':'classical','Gospel':'classical','Country/Americana':'country','Electronic/Dance':'edm','Latin':'latin','Holiday':'holiday','R&B/Soul':'disco','Funk':'disco','Blues':'blues'};
 const CICON={'Live Music':'music','Comedy':'comedy','Sports':'sports','Festivals':'festivals','Markets':'markets','Nonprofit':'nonprofit','Nightlife':'nightlife','Food & Drink':'food','Arts & Theater':'arts','Holiday':'holiday','Community':'community','Outdoors':'outdoors','Burlesque':'nightlife','Adult Parties':'nightlife'};
-function thumbSrc(u){try{const o=new URL(u);if(/(^|\.)imgix\.net$/.test(o.hostname)){o.search='';o.searchParams.set('w','160');o.searchParams.set('h','160');o.searchParams.set('fit','crop');o.searchParams.set('auto','format,compress');return o.href;}if(o.protocol==='https:')return o.href;}catch(e){}return '';}
+function thumbSrc(u){try{const o=new URL(u);if(/(^|\.)imgix\.net$/.test(o.hostname)){o.search='';o.searchParams.set('w','160');o.searchParams.set('h','160');o.searchParams.set('fit','crop');o.searchParams.set('auto','format,compress');return o.href;}if(o.protocol==='https:'){if(/(^|\.)(wsrv\.nl|images\.weserv\.nl)$/.test(o.hostname)||/\.svg$/i.test(o.pathname))return o.href;/* smaller copy: resized to 480px wide WebP (falls back to the original on error) */return 'https://wsrv.nl/?url='+encodeURIComponent(o.href)+'&w=480&we&output=webp&q=78';}}catch(e){}return '';}
 function thumbHtml(x){
-  const img=thumbSrc(safeUrl(x.img)||'');
-  if(img)return `<div class="thumb"><img decoding="async" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()"></div>`;
+  const orig=safeUrl(x.img)||'',img=thumbSrc(orig);
+  if(img)return `<div class="thumb"><img decoding="async" src="${esc(img)}"${img!==orig?` data-o="${esc(orig)}"`:''} alt="" loading="lazy" onerror="if(this.dataset.o){this.src=this.dataset.o;this.removeAttribute('data-o')}else this.remove()"></div>`;
   if(x.c==='Live Music'){
     if(/karaoke|open mic/i.test(x.n))return '<div class="thumb gi ic-g-karaoke" aria-hidden="true"></div>';
     if(GICON[x.g])return `<div class="thumb gi ic-g-${GICON[x.g]}" aria-hidden="true"></div>`;

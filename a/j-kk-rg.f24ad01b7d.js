@@ -52,8 +52,6 @@ setTimeout(function(){var w=want();if(isAdmin())w=w.concat(ALL);need(w);},0);
 /* after first paint: saved-event regions (badge counts) and, for share links, everything */
 function idle(f){(window.requestIdleCallback||function(c){return setTimeout(c,1200);})(f,{timeout:4000});}
 window.addEventListener('load',function(){idle(function(){var w=savedRegs();if(/^#s-/.test(location.hash))w=ALL;if(isAdmin())w=ALL;need(w,true);});});
-/* CF geo hint for the next visit (no layout change now): /cdn-cgi/trace -> loc=XX */
-try{if(/^https:$/.test(location.protocol)&&!localStorage.getItem('kk-geo')&&window.fetch){idle(function(){fetch('/cdn-cgi/trace',{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/(?:^|\n)loc=([A-Z]{2})/.exec(t||'');if(!m)return;var r=g.geoMap[m[1]]||'';localStorage.setItem('kk-geo',r||('?'+m[1]));}).catch(function(){});});}}catch(e){}
 
 setTimeout(function(){try{var n=document.querySelectorAll('#list article.ev').length;var hits=(window.EV&&typeof match==='function')?EV.filter(match).length:0;if(hits&&n<hits&&!(window.__kkList&&__kkList.pending)&&typeof renderList==='function')renderList();}catch(e){};},0);
 function hookStay(){try{if(window.kkSetStays&&!window.kkSetStays._kkHeavy){var _s=window.kkSetStays;var w=function(){var a=arguments,self=this;if(window.__kkSTAYREC)return _s.apply(self,a);return loadStay().then(function(){try{return _s.apply(self,a);}catch(e){}});};w._kkHeavy=1;window.kkSetStays=w;}}catch(e){}}

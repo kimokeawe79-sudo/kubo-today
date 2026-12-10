@@ -24,6 +24,9 @@
         u.searchParams.set('w', '800'); u.searchParams.set('h', '500'); u.searchParams.set('fit', 'crop');
         u.searchParams.set('auto', 'format,compress'); return u.href;
       }
+      /* smaller copy: resized to 640px wide WebP (addPhoto falls back to the original on error) */
+      if (u.protocol === 'https:' && !/(^|\.)(wsrv\.nl|images\.weserv\.nl)$/.test(u.hostname) && !/\.svg$/i.test(u.pathname))
+        return 'https://wsrv.nl/?url=' + encodeURIComponent(u.href) + '&w=640&we&output=webp&q=78';
     } catch (e) {}
     return src;
   }
@@ -39,6 +42,9 @@
       img.classList.add('u-on'); slot.classList.add('u-has-photo');
     };
     img.onerror = function () {
+      if (/^https:\/\/wsrv\.nl\//.test(img.src)) {   /* resized copy failed: use the original photo */
+        try { var o = new URL(img.src).searchParams.get('url'); if (o) { img.src = o; return; } } catch (x) {}
+      }
       if (/^https:\/\/cdn-images\.dzcdn\.net\//.test(img.src)) {   /* Deezer: try its other image server once */
         img.src = img.src.replace('https://cdn-images.dzcdn.net/', 'https://e-cdns-images.dzcdn.net/'); return;
       }
