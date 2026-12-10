@@ -2,7 +2,7 @@
    Initial region data is written synchronously by the boot script; this file only adds regions later, then prep()+render() once. */
 (function(){var g=window.__kkRG;if(!g||g.rt)return;g.rt=1;
 var US=g.US,ALL=Object.keys(g.M.f),pend={},tm=0,waitN=0;
-var LT={en:'Loading events…',es:'Cargando eventos…',it:'Caricamento eventi…',ja:'イベントを読み込み中…',de:'Veranstaltungen werden geladen…',pt:'A carregar eventos…',nl:'Evenementen laden…',fr:'Chargement des événements…',zh:'正在載入活動…'};
+var LT={en:'Loading events…',es:'Cargando eventos…',it:'Caricamento eventi…',ja:'イベントを読み込み中…',de:'Veranstaltungen werden geladen…',pt:'A carregar eventos…',nl:'Evenementen laden…',fr:'Chargement des événements…',zh:'正在載入活動…',"th":"กำลังโหลดอีเวนต์…","vi":"Đang tải sự kiện…","id":"Memuat acara…","ca":"Carregant esdeveniments…","af":"Laai geleenthede…","zu":"Ilayisha imicimbi…","mi":"E uta ana i ngā takahanga…","fj":"Vakacurumi tiko na soqo…","sm":"O loʻo utaina faʻamoemoe…","to":"ʻOku lolotonga ʻomi ʻa e polokalama…"};
 function busy(on){var d=document.documentElement;waitN=Math.max(0,waitN+(on?1:-1));if(waitN){d.classList.add('kk-rg-wait');var l=(typeof st==='object'&&st.lang)||'en';d.style.setProperty('--kk-rg-msg',JSON.stringify(LT[l]||LT.en));}else d.classList.remove('kk-rg-wait');}
 function take(r){var T=window.__kkEVT||{};if(T[r]==null)return false;var a=[];try{a=JSON.parse(T[r]);}catch(e){}delete T[r];try{FEED[r]=a;}catch(e){}g.loaded[r]=1;return true;}
 function load(r){if(g.loaded[r]||!g.M.f[r])return Promise.resolve();if(pend[r])return pend[r];

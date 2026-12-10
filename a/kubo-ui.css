@@ -429,3 +429,7 @@ html.kk-r2 body #list article.kk-card:not(:has(.u-has-photo)) a.kx-cr { display:
    instead of falling into the 56px icon column of the card grid (2026-12-10). */
 html.kk-r2 article.kk-card .kx-info{grid-column:1/-1!important;min-width:0!important;width:auto!important;max-width:100%!important}
 html.kk-r2 article.kk-card .kx-info a,html.kk-r2 article.kk-card .kx-info p,html.kk-r2 article.kk-card .kx-info dd{overflow-wrap:anywhere}
+
+/* Bottom-bar labels never spill into the next tab, whatever the language (2026-12-10). */
+.kk-tab,.kz-tab{min-width:0;max-width:100%}
+.kk-tab>span,.kz-tab>span,.kk-tab>small,.kz-tab>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
