@@ -5,7 +5,7 @@ r.classList.add("kk-locked");var s=d.createElement("style");s.textContent="html.
 function hx(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
 function show(){if(d.getElementById("kk-pass"))return;var w=d.createElement("div");w.id="kk-pass";w.innerHTML='<form autocomplete="on"><h1>KUBO</h1><p>Enter the password to continue.</p><input type="password" name="password" aria-label="Password" placeholder="Password" autocomplete="current-password" autofocus><button type="submit">Enter</button><p class="e" role="alert"></p></form>';d.body.appendChild(w);var f=w.querySelector("form"),i=f.querySelector("input"),e=f.querySelector(".e");i.focus();
 f.addEventListener("submit",function(ev){ev.preventDefault();var v=i.value.trim();if(!v){e.textContent="Please enter the password.";return}crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(b){if(hx(b)===H){try{localStorage.setItem(K,H)}catch(x){}r.classList.remove("kk-locked");w.remove();s.remove();try{window.dispatchEvent(new Event("resize"))}catch(x){}}else{e.textContent="Wrong password. Try again.";i.select()}})})}
-function own(t){var g=d.getElementById("kk-pass");return g&&t&&g.contains(t)}["keydown","keypress","keyup","input","beforeinput","paste"].forEach(function(n){window.addEventListener(n,function(ev){if(r.classList.contains("kk-locked")&&own(ev.target))ev.stopImmediatePropagation()},true)});window.addEventListener("focusin",function(ev){if(!r.classList.contains("kk-locked")||own(ev.target))return;var i=d.querySelector("#kk-pass input");if(i)i.focus()},true);if(d.body)show();else d.addEventListener("DOMContentLoaded",show)})();</script>
+function own(t){var g=d.getElementById("kk-pass");return g&&t&&g.contains(t)}["keydown","keypress","keyup","input","beforeinput","paste"].forEach(function(n){window.addEventListener(n,function(ev){if(r.classList.contains("kk-locked")&&own(ev.target))ev.stopImmediatePropagation()},true)});window.addEventListener("focusin",function(ev){if(!r.classList.contains("kk-locked")||own(ev.target))return;var i=d.querySelector("#kk-pass input");if(i)i.focus()},true);if(d.body)show();else d.addEventListener("DOMContentLoaded",show)})();</script><meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://gc.zgo.at; object-src 'none'; base-uri 'self'">
 <meta charset="utf-8"><script src="/a/kk-auth.js?v=4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Page not found · KUBO</title>
@@ -77,5 +77,5 @@ a{color:var(--accent)}
 <footer class="kk-pg-foot">
   <p>© 2026 Kimo Keawe · KUBO. All rights reserved.</p>
 </footer>
-<script data-goatcounter="https://kubotoday.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<script data-goatcounter="https://kubotoday.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body>
 </html>

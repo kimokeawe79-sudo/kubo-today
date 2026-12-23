@@ -37,7 +37,7 @@ function emit(ev){subs.forEach(function(f){try{f(ev);}catch(e){}});}
 function loadLib(){return new Promise(function(res){
   if(W.supabase&&W.supabase.createClient)return res(true);
   var done=false;var fin=function(ok){if(done)return;done=true;res(ok);};
-  var s=document.createElement('script');s.src=SB_CDN;s.async=true;s.crossOrigin='anonymous';
+  var s=document.createElement('script');s.src=SB_CDN;s.async=true;s.crossOrigin='anonymous';s.integrity='sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O';
   s.onload=function(){fin(!!(W.supabase&&W.supabase.createClient));};s.onerror=function(){fin(false);};
   setTimeout(function(){fin(!!(W.supabase&&W.supabase.createClient));},15000);
   (document.head||document.documentElement).appendChild(s);});}
