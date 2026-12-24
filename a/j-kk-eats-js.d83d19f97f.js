@@ -36,8 +36,14 @@ function gaz(){if(GAZ)return GAZ;try{GAZ=JSON.parse(document.getElementById('kkg
 function town(r,hay){const L=gaz()[r];if(!L||!hay)return null;const h=String(hay).toLowerCase();let best=null,bl=0;
   for(const t of L)for(const k of [t[0]].concat(t[3]||[])){const kl=String(k||'').toLowerCase();if(kl&&kl.length>bl&&h.includes(kl)){best=t;bl=kl.length;}}return best;}
 const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n;};
-function evPt(x){if(x&&num(x.lat)!=null&&num(x.lng)!=null)return {lat:+x.lat,lon:+x.lng,t:''};const t=town(x.r,[x.v,x.a,x.n].filter(Boolean).join(' | '));return t?{lat:t[1],lon:t[2],t:t[0]}:null;}
-function fdPt(r,f,a){if(num(f.lat)!=null&&num(f.lng)!=null)return {lat:+f.lat,lon:+f.lng,t:''};const t=town(r,[f.ad,f.nb].filter(Boolean).join(' | '))||(f.ad||f.nb?null:town(r,a&&a.en));return t?{lat:t[1],lon:t[2],t:t[0]}:null;}
+function geoK(s){s=String(s||'').toLowerCase().normalize('NFKC').replace(/[\s,.#]+/g,' ').trim();if(!s)return '';let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h.toString(36);}
+function geoAt(s){const G=window.KK_GEO;const k=G&&geoK(s);const v=k&&G[k];return v?{lat:v[0],lon:v[1],t:'',x:1}:null;}
+let geoP=null;function geoLoad(){if(window.KK_GEO)return Promise.resolve();if(geoP)return geoP;
+  const me=document.getElementById('kk-eats-js');const src=(me&&me.getAttribute('src')||'a/j').replace(/a\/j-kk-eats-js[^"]*$/,'a/d-kk-geo.js?d='+Math.floor(Date.now()/864e5));
+  geoP=new Promise(res=>{const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=sc.onerror=()=>res();document.head.appendChild(sc);});return geoP;}
+window.kkGeoLoad=geoLoad;
+function evPt(x){if(x&&num(x.lat)!=null&&num(x.lng)!=null)return {lat:+x.lat,lon:+x.lng,t:'',x:1};{const g=x&&geoAt(x.v);if(g)return g;}const t=town(x.r,[x.v,x.a,x.n].filter(Boolean).join(' | '));return t?{lat:t[1],lon:t[2],t:t[0]}:null;}
+function fdPt(r,f,a){if(num(f.lat)!=null&&num(f.lng)!=null)return {lat:+f.lat,lon:+f.lng,t:'',x:1};{const g=geoAt(f.ad||f.adj);if(g)return g;}const t=town(r,[f.ad,f.nb].filter(Boolean).join(' | '))||(f.ad||f.nb?null:town(r,a&&a.en));return t?{lat:t[1],lon:t[2],t:t[0]}:null;}
 function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x));}
 const MI2=8.04672; /* 5 miles */
 function score(f){const g=num(f.grt),y=num(f.yrt);if(g!=null&&y!=null)return (g+y)/2;if(g!=null)return g;if(y!=null)return y;return num(f.rt);}
@@ -46,11 +52,11 @@ function allFood(r){const g=guides()[r];if(!g||!Array.isArray(g.areas))return []
   g.areas.forEach(a=>{const add=adds[r+'__'+a.k]||[];const gone=new Set(add.filter(x=>x.closed).map(x=>x.en));
     a.fd.concat(add.filter(x=>!x.closed&&!a.fd.some(f=>f.en===x.en))).forEach(f=>{if(gone.has(f.en))return;try{window.kkFoodGY&&kkFoodGY(f);}catch(e){}out.push({f,a});});});return out;}
 window.kkFoodNear=function(x,n){n=n||10;if(!x)return {pt:null,list:[]};const p=evPt(x);if(!p)return {pt:null,list:[]};
-  const L=[];const seen=new Set();allFood(x.r).forEach(({f,a})=>{if(seen.has(f.en))return;const q=fdPt(x.r,f,a);if(!q)return;const d=km(p.lat,p.lon,q.lat,q.lon);if(d>MI2)return;seen.add(f.en);L.push({f,a,d,t:q.t,s:score(f)});});
-  L.sort((u,v)=>(u.d-v.d)||((v.s||0)-(u.s||0))||String(u.f.en).localeCompare(v.f.en));return {pt:p,list:L.slice(0,n)};};
+  const L=[];const seen=new Set();allFood(x.r).forEach(({f,a})=>{if(seen.has(f.en))return;const q=fdPt(x.r,f,a);if(!q)return;const d=km(p.lat,p.lon,q.lat,q.lon);if(d>MI2)return;seen.add(f.en);L.push({f,a,d,t:q.t,x:!!(q.x&&p.x),s:score(f)});});
+  L.sort((u,v)=>((v.x?1:0)-(u.x?1:0))||(u.d-v.d)||((v.s||0)-(u.s||0))||String(u.f.en).localeCompare(v.f.en));return {pt:p,list:L.slice(0,n)};};
 function fLink(f){return safe(f.w)||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((f.en||f.ja||'')+' '+(f.ad||f.nb||'')));}
 function fName(f){try{return (lg()==='ja'&&f.ja)?f.ja:(f.en||f.ja);}catch(e){return f.en;}}
-function fRow(o,showD){const f=o.f;const s=o.s!=null?o.s:score(f);const dl=showD?(o.d<0.15?Z('inT',{t:o.t||''}):Z('mi',{d:(o.d*0.621).toFixed(1)})):'';
+function fRow(o,showD){const f=o.f;const s=o.s!=null?o.s:score(f);const dl=showD?(o.x?String(Z('mi',{d:Math.max(0.1,o.d*0.621).toFixed(1)})).replace(/^(~|約)\s*/,''):(o.d<0.15&&o.t?Z('inT',{t:o.t}):Z('mi',{d:(o.d*0.621).toFixed(1)}))):'';
   const drag=isAdm()?' draggable="true" title="'+esc(Z('drag'))+'"':'';
   return `<a class="kk-frow" href="${esc(fLink(f))}" target="_blank" rel="noopener" data-kkfood="${esc(f.en)}"${drag}><b>${esc(fName(f))}${f.pick?`<span class="kk-fpk">${esc(Z('pick'))}</span>`:''}</b><span class="kk-frt">${s!=null?'★ '+esc((function(n){n=+n;if(!isFinite(n))return '';if(n>5)n=n/2;return (Math.round(n*10)/10).toFixed(1);})(s)):esc(Z('unr'))}</span><span class="kk-fm">${esc([f.cu,f.nb||(o.a&&o.a.en)].filter(Boolean).join(' · '))}</span><span class="kk-fd">${esc(dl)}</span></a>`;}
 const evOf=id=>{try{return (typeof BY_ID!=='undefined'&&BY_ID[id])||EV.find(y=>y.id===id);}catch(e){return null;}};
@@ -63,14 +69,14 @@ function fMore(x){const v=[x.v,x.a].filter(Boolean).join(', ');const u='https://
 function foodHtml(x){if(!guidesOk())return `<p class="kk-fh">${esc(Z('near'))}</p><p class="kk-fnote">${esc(Z('fload'))}</p>${fMore(x)}`;
   const r=window.kkFoodNear(x,12);
   if(!r.list.length)return `<p class="kk-fh">${esc(Z('near'))}</p><p class="kk-fnote">${esc(Z('nofood'))}</p>${fMore(x)}`;
-  return `<p class="kk-fh">${esc(Z('near'))}</p><div class="kk-flist">${r.list.map(o=>fRow(o,true)).join('')}</div>${fMore(x)}`;}
+  return `<p class="kk-fh">${esc(Z('near'))}</p><div class="kk-flist">${r.list.map(o=>fRow(o,true)).join('')}</div>${fMore(x)}${r.list.some(o=>o.x)?'<p class="kk-fosm" style="margin:6px 0 0;font-size:11px;opacity:.6">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">© OpenStreetMap</a></p>':''}`;}
 window.kkRidesHtml=ridesHtml;window.kkFoodPopHtml=foodHtml;
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[data-kkm="food"],[data-kkm="rides"]');if(!m)return;
   const a=m.closest('article.ev');if(!a)return;const pop=a.querySelector('.kk-pop[data-pop="'+m.dataset.kkm+'"]');if(!pop||pop.hidden)return;
   const sv=a.querySelector('[data-save]');const x=sv&&evOf(sv.dataset.save);if(!x){pop.innerHTML='';return;}
   pop.innerHTML=m.dataset.kkm==='rides'?ridesHtml(x):foodHtml(x);
   /* food guide not downloaded yet: fetch it now, then fill the list */
-  if(m.dataset.kkm==='food'&&!guidesOk()){const g=window.__kkRG;Promise.resolve(g&&g.loadGuides?g.loadGuides():null).catch(()=>{}).then(()=>{if(pop.isConnected&&!pop.hidden)pop.innerHTML=foodHtml(x);});}},true);
+  if(m.dataset.kkm==='food'&&(!guidesOk()||!window.KK_GEO)){const g=window.__kkRG;Promise.all([guidesOk()?null:Promise.resolve(g&&g.loadGuides?g.loadGuides():null).catch(()=>{}),geoLoad()]).then(()=>{if(pop.isConnected&&!pop.hidden)pop.innerHTML=foodHtml(x);});}},true);
 /* ---------- shared filter helpers ---------- */
 const BAY_GROUPS=[{k:'san-francisco',en:'San Francisco',keys:['san-francisco']},{k:'berkeley-east-bay',en:'Berkeley & East Bay',keys:['alameda-county','contra-costa-county']},{k:'north-bay',en:'North Bay',keys:['marin-county','napa-county','sonoma-county-south']},{k:'san-jose-south-bay',en:'San Jose & South Bay',keys:['santa-clara-county']},{k:'peninsula',en:'Peninsula',keys:['san-mateo-county']}];
 function areaLabel(a){const l=lg();const pick=l==='ja'?a.ja:l==='zh'?a.zh:l==='mi'?a.mi:null;return (pick&&String(pick).trim())||a.en||a.ja||a.zh||a.mi||a.k;}

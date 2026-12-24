@@ -210,7 +210,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const box=b.closest('.kk-eatwrap')&&b.closest('.kk-eatwrap').querySelector('.jg-eatbox');if(!box)return;const open=b.getAttribute('aria-expanded')==='true';
   if(open){box.hidden=true;b.setAttribute('aria-expanded','false');return;}
   const x=(typeof BY_ID!=='undefined'&&BY_ID[b.dataset.jgeat])||(typeof EV!=='undefined'&&EV.find(y=>y.id===b.dataset.jgeat));
-  box.innerHTML=window.kkFoodPopHtml?`<section class="jg jg-near kk-pop">${kkFoodPopHtml(x)}</section>`:nearbyHtml(x);box.hidden=false;b.setAttribute('aria-expanded','true');},true);
+  box.innerHTML=window.kkFoodPopHtml?`<section class="jg jg-near kk-pop">${kkFoodPopHtml(x)}</section>`:nearbyHtml(x);box.hidden=false;b.setAttribute('aria-expanded','true');
+  if(window.kkFoodPopHtml&&window.kkGeoLoad&&!window.KK_GEO)kkGeoLoad().then(()=>{if(!box.hidden&&box.isConnected)box.innerHTML=`<section class="jg jg-near kk-pop">${kkFoodPopHtml(x)}</section>`;});},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-jgr]');if(!b)return;const reg=b.dataset.jgr;
   const s=state[reg]||(state[reg]={area:DATA[reg].areas[0].k,tab:'food'});
   if(b.dataset.jgedit){s.edit=!s.edit;}else if(b.dataset.jga){if(s.area===b.dataset.jga)s.closed=!s.closed;else{s.area=b.dataset.jga;s.closed=false;}}else if(b.dataset.jgtd){s.td=b.dataset.jgtd;}else if(b.dataset.jgt)s.tab=b.dataset.jgt;else if(b.dataset.jgopen){s.area=b.dataset.jgopen;s.tab='food';s.closed=false;}
